@@ -1,0 +1,83 @@
+slug: qwen3.8-2.4t-a95b
+name: Qwen3.8-2.4T-A95B
+vendor: Qwen
+hf_repo: Qwen/Qwen3.8-2.4T-A95B
+hf_url: https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B
+license: Qwen3.8-Max License
+license_url: https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/main/LICENSE
+release_date: 2026-08-12
+model_type: qwen3_5_moe_text
+gated: false
+params:
+  total_b: 2400
+  active_b: 95
+  embedding_b: 2.03
+  output_head_b: 2.03
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: 26.12
+  mtp_method: shape
+  source: official
+arch:
+  layers: 92
+  hidden_size: 8192
+  attention_heads: 64
+  kv_heads: 4
+  attention_type: "Gated DeltaNet + Gated Attention GQA"
+  attention_layout: "69 linear_attention + 23 full_attention"
+  moe: true
+  routed_experts: 512
+  experts_per_token: 10
+  shared_experts: 1
+  moe_intermediate: 2048
+  dense_intermediate: null
+  vocab_size: 248320
+  context_native: 262144
+  context_extended: 1010000
+  rope: "theta=10000000 partial_rotary_factor=0.25 rope_type=default"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: null
+weights:
+  dtype: BF16
+  shards: 213
+  size_gb: 4892.4
+  variants: ["BF16", "FP8"]
+inference:
+  transformers_min: "4.57.3"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 94208
+  kv_128k_gb: 12.3480
+  fixed_state_gb: 0.5992
+  min_gpus_h100_128k: 67
+  min_gpus_h200_128k: 38
+  weight_gb_native: 4800.00
+  kv_formula: gdn_gqa
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [262144, 1010000]
+  rl_algos: null
+  training_sources:
+    - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B
+    - https://qwen.ai/blog?id=qwen3.8
+
+notes:
+  - "total_b/active_b 官方 2.4T/95B；embedding_b 估算 vocab×hidden，未含输出头"
+  - "shared_experts 模型卡写 1；config 仅有 shared_expert_intermediate_size=2048，无 n_shared_experts"
+  - "dense_intermediate 未公开，全部层为 MoE"
+  - "context_extended 模型卡写可扩到 1,010,000；本仓库 config.rope_parameters.rope_type=default，未写入 YaRN"
+  - "mtp_b≈26.12B 为估算，见 tools/estimate_mtp.py（shape）"
+  - "transformers_min 取自 config.transformers_version，模型卡未声明最低版本；主推 vLLM/SGLang/TokenSpeed"
+  - "开源卡纯文本、思考不可关；云 Max 另有视觉与非思考"
+sources:
+  - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B
+  - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/main/config.json
+  - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/main/LICENSE
+  - https://qwen.ai/blog?id=qwen3.8

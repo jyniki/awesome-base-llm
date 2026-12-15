@@ -1,0 +1,81 @@
+slug: deepseek-v4-pro
+name: DeepSeek-V4-Pro
+vendor: DeepSeek
+hf_repo: deepseek-ai/DeepSeek-V4-Pro
+hf_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+license: MIT
+license_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/LICENSE
+release_date: 2026-04-24
+model_type: deepseek_v4
+gated: false
+params:
+  total_b: 1600
+  active_b: 49
+  embedding_b: 0.927
+  output_head_b: 0.927
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: 25.38
+  mtp_method: index_shard
+  source: official
+arch:
+  layers: 61
+  hidden_size: 7168
+  attention_heads: 128
+  kv_heads: 1
+  attention_type: "CSA + HCA"
+  attention_layout: "2 HCA bootstrap + 30 CSA / 31 HCA interleave; MTP sliding"
+  moe: true
+  routed_experts: 384
+  experts_per_token: 6
+  shared_experts: 1
+  moe_intermediate: 3072
+  dense_intermediate: null
+  vocab_size: 129280
+  context_native: 1048576
+  context_extended: null
+  rope: "theta 10000, YaRN factor 16 from 65536, compress_rope_theta 160000"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: null
+weights:
+  dtype: "FP4 experts + FP8 mixed"
+  shards: 64
+  size_gb: 864.7
+  variants: ["FP4+FP8 Instruct", "FP8 Mixed Base"]
+inference:
+  transformers_min: "4.57.1"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 19818
+  kv_128k_gb: 2.5976
+  fixed_state_gb: null
+  min_gpus_h100_128k: 13
+  min_gpus_h200_128k: 7
+  weight_gb_native: 880.00
+  kv_formula: csa_hca+indexer
+training:
+  pretrain_tokens_t: 33
+  optimizer: Muon
+  train_precision: 混合
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [4096, 16384, 65536, 1048576]
+  rl_algos: [GRPO]
+  training_sources:
+    - https://arxiv.org/abs/2606.19348
+    - https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+
+notes:
+  - "total_b/active_b 为官方模型卡；HF safetensors.total=1.5988T 含 MTP，与估算 1598.8B 对齐。"
+  - "embedding_b 估算 vocab×hidden，未含输出头；输出头另约 0.927B。"
+  - "mtp_b=25.38 为 index 末片体积估算，见 tools/estimate_mtp.py。embedding_b、专家拆分为估算。无稠密 FFN 字段。无视觉。"
+  - "前 3 层 Hash-MoE（num_hash_layers=3）。权重无 auto_map；vLLM 启动示例仍常加 --trust-remote-code。"
+sources:
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/config.json
+  - https://arxiv.org/abs/2606.19348
+  - https://www.deepseek.com/en/news/v4-preview/
+  - https://huggingface.co/docs/transformers/model_doc/deepseek_v4

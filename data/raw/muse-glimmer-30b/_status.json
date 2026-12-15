@@ -1,0 +1,15 @@
+{
+  "repo": "meta-models/Muse-Glimmer-30B",
+  "slug": "muse-glimmer-30b",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 2,
+  "safetensors_gb": 59.6,
+  "files": 13,
+  "checked_at": "2026-09-16T12:53:30Z",
+  "last_modified": "2026-08-11T19:23:35.000Z"
+}

@@ -1,0 +1,18 @@
+{
+  "repo": "MiniMaxAI/MiniMax-M3",
+  "slug": "minimax-m3",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 59,
+  "safetensors_gb": 854.2,
+  "files": 82,
+  "mirrors": {},
+  "model.safetensors.index.json": 200,
+  "consolidated.safetensors.index.json": 404,
+  "checked_at": "2026-09-16T12:53:32Z",
+  "last_modified": "2026-07-23T04:25:20.000Z"
+}

@@ -1,0 +1,82 @@
+slug: qwen3.5-397b-a17b
+name: Qwen3.5-397B-A17B
+vendor: Qwen
+hf_repo: Qwen/Qwen3.5-397B-A17B
+hf_url: https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+license: Apache 2.0
+license_url: https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/main/LICENSE
+release_date: 2026-02-16
+model_type: qwen3_5_moe
+gated: false
+params:
+  total_b: 397
+  active_b: 17
+  embedding_b: 1.02
+  output_head_b: 1.02
+  tied_embeddings: false
+  vision_encoder_b: 0.43
+  mtp_b: 6.53
+  mtp_method: shape
+  source: official
+arch:
+  layers: 60
+  hidden_size: 4096
+  attention_heads: 32
+  kv_heads: 2
+  attention_type: "Gated DeltaNet + Gated Attention GQA"
+  attention_layout: "45 linear_attention + 15 full_attention"
+  moe: true
+  routed_experts: 512
+  experts_per_token: 10
+  shared_experts: 1
+  moe_intermediate: 1024
+  dense_intermediate: null
+  vocab_size: 248320
+  context_native: 262144
+  context_extended: 1010000
+  rope: "mRoPE theta=10000000 mrope_section=[11,11,10] partial_rotary_factor=0.25"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: "ViT depth=27 hidden=1152 intermediate=4304 out=4096"
+weights:
+  dtype: BF16
+  shards: 94
+  size_gb: 806.8
+  variants: ["BF16", "FP8", "GPTQ-Int4"]
+inference:
+  transformers_min: "4.57.0.dev0"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 30720
+  kv_128k_gb: 4.0265
+  fixed_state_gb: 0.1961
+  min_gpus_h100_128k: 12
+  min_gpus_h200_128k: 7
+  weight_gb_native: 794.00
+  kv_formula: gdn_gqa
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [262144, 1010000]
+  rl_algos: null
+  training_sources:
+    - https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+    - https://qwen.ai/blog?id=qwen3.5
+
+notes:
+  - "超参在 text_config / vision_config 嵌套字段"
+  - "embedding_b 估算 vocab×hidden，未含输出头；vision_encoder_b 估算约 0.43B，官方未单列"
+  - "shared_experts 模型卡写 1；config 仅 shared_expert_intermediate_size=1024"
+  - "dense_intermediate 未公开"
+  - "mtp_b≈6.53B 为估算，见 tools/estimate_mtp.py（shape）"
+  - "YaRN 扩到 1,010,000 见模型卡，需推理时覆盖 rope_parameters"
+  - "transformers_min 取自 config；模型卡要求 git main 的最新 transformers"
+sources:
+  - https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+  - https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/main/config.json
+  - https://qwen.ai/blog?id=qwen3.5

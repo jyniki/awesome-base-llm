@@ -1,0 +1,13 @@
+{
+  "repo": "meta-models/Muse-Glimmer-30B-GGUF",
+  "slug": "muse-glimmer-30b-gguf",
+  "config.json": 404,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 404,
+  "tokenizer_config.json": 404,
+  "api": 200,
+  "safetensors_shards": 0,
+  "safetensors_gb": null,
+  "files": 8
+}

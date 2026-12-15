@@ -1,0 +1,15 @@
+{
+  "repo": "google/gemma-4-26b-a4b",
+  "slug": "gemma-4-26b-a4b",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 404,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 2,
+  "safetensors_gb": 51.6,
+  "files": 10,
+  "checked_at": "2026-09-16T12:53:25Z",
+  "last_modified": "2026-07-15T16:41:43.000Z"
+}

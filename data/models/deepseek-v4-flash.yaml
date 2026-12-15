@@ -1,0 +1,81 @@
+slug: deepseek-v4-flash
+name: DeepSeek-V4-Flash
+vendor: DeepSeek
+hf_repo: deepseek-ai/DeepSeek-V4-Flash
+hf_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash
+license: MIT
+license_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/LICENSE
+release_date: 2026-04-24
+model_type: deepseek_v4
+gated: false
+params:
+  total_b: 284
+  active_b: 13
+  embedding_b: 0.529
+  output_head_b: 0.529
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: 6.53
+  mtp_method: index_shard
+  source: official
+arch:
+  layers: 43
+  hidden_size: 4096
+  attention_heads: 64
+  kv_heads: 1
+  attention_type: "CSA + HCA"
+  attention_layout: "2 sliding bootstrap + 21 CSA / 20 HCA interleave; MTP sliding"
+  moe: true
+  routed_experts: 256
+  experts_per_token: 6
+  shared_experts: 1
+  moe_intermediate: 2048
+  dense_intermediate: null
+  vocab_size: 129280
+  context_native: 1048576
+  context_extended: null
+  rope: "theta 10000, YaRN factor 16 from 65536, compress_rope_theta 160000"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: null
+weights:
+  dtype: "FP4 experts + FP8 mixed"
+  shards: 46
+  size_gb: 159.6
+  variants: ["FP4+FP8 Instruct", "FP8 Mixed Base"]
+inference:
+  transformers_min: "4.57.1"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 13846
+  kv_128k_gb: 1.8148
+  fixed_state_gb: null
+  min_gpus_h100_128k: 3
+  min_gpus_h200_128k: 2
+  weight_gb_native: 156.20
+  kv_formula: csa_hca+indexer
+training:
+  pretrain_tokens_t: 32
+  optimizer: Muon
+  train_precision: 混合
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [4096, 16384, 65536, 1048576]
+  rl_algos: [GRPO]
+  training_sources:
+    - https://arxiv.org/abs/2606.19348
+    - https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash
+
+notes:
+  - "total_b=284 为官方骨干口径。HF safetensors.total=290.9B。mtp_b=6.53 为 index 末片体积估算，见 tools/estimate_mtp.py。"
+  - "embedding_b 估算 vocab×hidden；输出头另约 0.529B。"
+  - "与 Pro 不同：引导两层 compress_ratios=0 为滑动窗口注意力，不是 HCA；index_topk=512。"
+  - "无稠密 FFN。无视觉。权重无 auto_map。"
+sources:
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json
+  - https://arxiv.org/abs/2606.19348
+  - https://www.deepseek.com/en/news/v4-preview/
+  - https://huggingface.co/docs/transformers/model_doc/deepseek_v4

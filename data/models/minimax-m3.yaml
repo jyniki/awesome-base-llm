@@ -1,0 +1,81 @@
+slug: minimax-m3
+name: MiniMax-M3
+vendor: MiniMax
+hf_repo: MiniMaxAI/MiniMax-M3
+hf_url: https://huggingface.co/MiniMaxAI/MiniMax-M3
+license: MiniMax Community License
+license_url: https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/LICENSE
+release_date: 2026-06-01
+model_type: minimax_m3_vl
+gated: false
+params:
+  total_b: 428
+  active_b: 23
+  embedding_b: 1.229
+  output_head_b: 1.229
+  tied_embeddings: false
+  vision_encoder_b: 0.63
+  mtp_b: 7.45
+  mtp_method: shape_no_tensor
+  source: official
+arch:
+  layers: 60
+  hidden_size: 6144
+  attention_heads: 64
+  kv_heads: 4
+  attention_type: "GQA + MSA"
+  attention_layout: "3 full GQA + 57 MSA; 3 dense FFN + 57 MoE"
+  moe: true
+  routed_experts: 128
+  experts_per_token: 4
+  shared_experts: 1
+  moe_intermediate: 3072
+  dense_intermediate: 12288
+  vocab_size: 200064
+  context_native: 1048576
+  context_extended: null
+  rope: "theta 5000000, rotary_dim 64, partial_rotary_factor 0.5"
+  activation: swigluoai
+  norm: "Gemma RMSNorm"
+  mtp_layers: 1
+  vision_encoder: "CLIP-style ViT 32L hidden 1280"
+weights:
+  dtype: BF16
+  shards: 59
+  size_gb: 854.2
+  variants: ["BF16", "MXFP8"]
+inference:
+  transformers_min: "4.52.4"
+  vllm: true
+  sglang: true
+  trust_remote_code: true
+  kv_bytes_per_token: 122880
+  kv_bytes_per_token_lower: 7968
+  kv_128k_gb: 16.1061
+  fixed_state_gb: null
+  min_gpus_h100_128k: 13
+  min_gpus_h200_128k: 7
+  weight_gb_native: 856.00
+  kv_formula: gqa_msa
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+
+notes:
+  - "total_b/active_b 官方写约 428B / 约 23B。HF safetensors.total=427.04B。"
+  - "embedding_b 估算 vocab×hidden。vision_encoder_b 估算约 0.63B，不含投影；官方未给视觉单独参数量。"
+  - "mtp_b≈7.45B 为估算，见 tools/estimate_mtp.py（shape）。weight_map 无 MTP 张量；config 有 num_nextn_predict_layers=1 与 num_mtp_modules=7。"
+  - "auto_map 仅 AutoConfig，加载配置需 trust_remote_code。transformers 文档类为 MiniMaxM3VL。"
+sources:
+  - https://huggingface.co/MiniMaxAI/MiniMax-M3
+  - https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/config.json
+  - https://www.minimax.io/blog/minimax-m3
+  - https://arxiv.org/abs/2606.13392
+  - https://huggingface.co/docs/transformers/model_doc/minimax_m3_vl
+  - https://huggingface.co/MiniMaxAI/MiniMax-M3-MXFP8

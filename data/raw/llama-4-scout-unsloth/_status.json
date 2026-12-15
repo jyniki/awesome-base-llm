@@ -1,0 +1,13 @@
+{
+  "repo": "unsloth/Llama-4-Scout-17B-16E-Instruct",
+  "slug": "llama-4-scout-unsloth",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 50,
+  "safetensors_gb": 217.3,
+  "files": 64
+}

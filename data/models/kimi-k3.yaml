@@ -1,0 +1,82 @@
+slug: kimi-k3
+name: Kimi-K3
+vendor: Moonshot
+hf_repo: moonshotai/Kimi-K3
+hf_url: https://huggingface.co/moonshotai/Kimi-K3
+license: Kimi K3 License
+license_url: https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE
+release_date: 2026-07-27
+model_type: kimi_k3
+gated: false
+params:
+  total_b: 2800
+  active_b: 104
+  embedding_b: 1.174
+  output_head_b: 1.174
+  tied_embeddings: false
+  vision_encoder_b: 0.401
+  mtp_b: 0
+  mtp_method: config_zero
+  source: official
+arch:
+  layers: 93
+  hidden_size: 7168
+  attention_heads: 96
+  kv_heads: 96
+  attention_type: "KDA + Gated MLA"
+  attention_layout: "69 KDA + 24 Gated MLA"
+  moe: true
+  routed_experts: 896
+  experts_per_token: 16
+  shared_experts: 2
+  moe_intermediate: 3072
+  dense_intermediate: 33792
+  vocab_size: 163840
+  context_native: 1048576
+  context_extended: null
+  rope: null
+  activation: situ
+  norm: RMSNorm
+  mtp_layers: 0
+  vision_encoder: MoonViT-V2
+weights:
+  dtype: "MXFP4 weights / MXFP8 activations"
+  shards: 96
+  size_gb: 1560.9
+  variants: ["MXFP4"]
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: true
+  trust_remote_code: true
+  kv_bytes_per_token: 27648
+  kv_128k_gb: 3.6239
+  fixed_state_gb: 0.4612
+  min_gpus_h100_128k: 20
+  min_gpus_h200_128k: 12
+  weight_gb_native: 1400.00
+  kv_formula: kda_mla
+training:
+  pretrain_tokens_t: null
+  optimizer: Per-Head Muon
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [8192, 65536, 262144, 1048576]
+  rl_algos: null
+  training_sources:
+    - https://arxiv.org/abs/2607.24653
+    - https://www.kimi.com/blog/kimi-k3
+
+notes:
+  - "权重日期按谱系/官方 GitHub 对应 2026-07-27；产品上线 2026-07-16/17。HF createdAt=2026-06-13。"
+  - "embedding_b 估算 vocab×hidden；模型卡词表写约 160K，config 为 163840。"
+  - "vision_encoder_b=0.401 官方。mtp_b=0 因 num_nextn_predict_layers=0。"
+  - "rope_theta 未出现在 config，标未公开。LatentMoE 维 routed_expert_hidden_size=3584。AttnRes attn_res_block_size=12。"
+  - "必须 trust_remote_code。transformers 最低版本未公开；config 写入 4.56.2。"
+sources:
+  - https://huggingface.co/moonshotai/Kimi-K3
+  - https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json
+  - https://www.kimi.com/blog/kimi-k3
+  - https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf
+  - https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE

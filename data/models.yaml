@@ -1,0 +1,1534 @@
+generated_from: data/models/
+models:
+- slug: olmo-3-32b
+  name: OLMo 3 32B
+  vendor: Ai2
+  hf_repo: allenai/Olmo-3-1125-32B
+  hf_url: https://huggingface.co/allenai/Olmo-3-1125-32B
+  license: Apache 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
+  release_date: '2025-11-20'
+  model_type: olmo3
+  gated: false
+  params:
+    total_b: 32
+    active_b: 32
+    embedding_b: 0.513
+    output_head_b: 0.513
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: null
+    source: official
+  arch:
+    layers: 64
+    hidden_size: 5120
+    attention_heads: 40
+    kv_heads: 8
+    attention_type: GQA + sliding/full
+    attention_layout: 48 sliding_attention + 16 full_attention
+    moe: false
+    routed_experts: null
+    experts_per_token: null
+    shared_experts: null
+    moe_intermediate: null
+    dense_intermediate: 27648
+    vocab_size: 100278
+    context_native: 65536
+    context_extended: null
+    rope: 500000 + YaRN factor 8 original 8192
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: null
+  weights:
+    dtype: BF16
+    shards: 14
+    size_gb: 64.5
+    variants:
+    - BF16
+  inference:
+    transformers_min: 4.57.0
+    vllm: null
+    sglang: null
+    trust_remote_code: false
+    kv_bytes_per_token: 71680
+    kv_128k_gb: 9.3952
+    fixed_state_gb: null
+    min_gpus_h100_128k: 2
+    min_gpus_h200_128k: 1
+    weight_gb_native: 64.0
+    kv_formula: gqa_sliding
+  training:
+    pretrain_tokens_t: 5.5
+    optimizer: null
+    train_precision: BF16
+    gpu_type: H100
+    gpu_hours_m: null
+    context_stages:
+    - 8192
+    - 65536
+    rl_algos: null
+    training_sources:
+    - https://huggingface.co/allenai/Olmo-3-1125-32B
+    - https://allenai.org/blog/olmo3
+    - https://huggingface.co/datasets/allenai/dolma3_mix-5.5T-1125
+  notes:
+  - 本仓是 Base。Think/Instruct 是另仓。LICENSE 文件 404，README 声明 Apache 2.0。
+  - release_date 取 Ai2 公告日 2025-11-20。HF createdAt 2025-11-04 仅为仓库创建日。
+  - 预训练 Dolma 3 Mix 约 5.50T；数据许可主体 ODC-By，不是 Apache。
+  - embedding_b 估算 vocab×hidden，未含输出头。
+  sources:
+  - https://huggingface.co/allenai/Olmo-3-1125-32B
+  - https://huggingface.co/allenai/Olmo-3-1125-32B/blob/main/config.json
+  - https://allenai.org/blog/olmo3
+  - https://huggingface.co/datasets/allenai/dolma3_mix-5.5T-1125
+- slug: deepseek-v4-flash
+  name: DeepSeek-V4-Flash
+  vendor: DeepSeek
+  hf_repo: deepseek-ai/DeepSeek-V4-Flash
+  hf_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash
+  license: MIT
+  license_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/LICENSE
+  release_date: '2026-04-24'
+  model_type: deepseek_v4
+  gated: false
+  params:
+    total_b: 284
+    active_b: 13
+    embedding_b: 0.529
+    output_head_b: 0.529
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: 6.53
+    mtp_method: index_shard
+    source: official
+  arch:
+    layers: 43
+    hidden_size: 4096
+    attention_heads: 64
+    kv_heads: 1
+    attention_type: CSA + HCA
+    attention_layout: 2 sliding bootstrap + 21 CSA / 20 HCA interleave; MTP sliding
+    moe: true
+    routed_experts: 256
+    experts_per_token: 6
+    shared_experts: 1
+    moe_intermediate: 2048
+    dense_intermediate: null
+    vocab_size: 129280
+    context_native: 1048576
+    context_extended: null
+    rope: theta 10000, YaRN factor 16 from 65536, compress_rope_theta 160000
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: 1
+    vision_encoder: null
+  weights:
+    dtype: FP4 experts + FP8 mixed
+    shards: 46
+    size_gb: 159.6
+    variants:
+    - FP4+FP8 Instruct
+    - FP8 Mixed Base
+  inference:
+    transformers_min: 4.57.1
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 13846
+    kv_128k_gb: 1.8148
+    fixed_state_gb: null
+    min_gpus_h100_128k: 3
+    min_gpus_h200_128k: 2
+    weight_gb_native: 156.2
+    kv_formula: csa_hca+indexer
+  training:
+    pretrain_tokens_t: 32
+    optimizer: Muon
+    train_precision: 混合
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 4096
+    - 16384
+    - 65536
+    - 1048576
+    rl_algos:
+    - GRPO
+    training_sources:
+    - https://arxiv.org/abs/2606.19348
+    - https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash
+  notes:
+  - total_b=284 为官方骨干口径。HF safetensors.total=290.9B。mtp_b=6.53 为 index 末片体积估算，见 tools/estimate_mtp.py。
+  - embedding_b 估算 vocab×hidden；输出头另约 0.529B。
+  - 与 Pro 不同：引导两层 compress_ratios=0 为滑动窗口注意力，不是 HCA；index_topk=512。
+  - 无稠密 FFN。无视觉。权重无 auto_map。
+  sources:
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json
+  - https://arxiv.org/abs/2606.19348
+  - https://www.deepseek.com/en/news/v4-preview/
+  - https://huggingface.co/docs/transformers/model_doc/deepseek_v4
+- slug: deepseek-v4-pro
+  name: DeepSeek-V4-Pro
+  vendor: DeepSeek
+  hf_repo: deepseek-ai/DeepSeek-V4-Pro
+  hf_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+  license: MIT
+  license_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/LICENSE
+  release_date: '2026-04-24'
+  model_type: deepseek_v4
+  gated: false
+  params:
+    total_b: 1600
+    active_b: 49
+    embedding_b: 0.927
+    output_head_b: 0.927
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: 25.38
+    mtp_method: index_shard
+    source: official
+  arch:
+    layers: 61
+    hidden_size: 7168
+    attention_heads: 128
+    kv_heads: 1
+    attention_type: CSA + HCA
+    attention_layout: 2 HCA bootstrap + 30 CSA / 31 HCA interleave; MTP sliding
+    moe: true
+    routed_experts: 384
+    experts_per_token: 6
+    shared_experts: 1
+    moe_intermediate: 3072
+    dense_intermediate: null
+    vocab_size: 129280
+    context_native: 1048576
+    context_extended: null
+    rope: theta 10000, YaRN factor 16 from 65536, compress_rope_theta 160000
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: 1
+    vision_encoder: null
+  weights:
+    dtype: FP4 experts + FP8 mixed
+    shards: 64
+    size_gb: 864.7
+    variants:
+    - FP4+FP8 Instruct
+    - FP8 Mixed Base
+  inference:
+    transformers_min: 4.57.1
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 19818
+    kv_128k_gb: 2.5976
+    fixed_state_gb: null
+    min_gpus_h100_128k: 13
+    min_gpus_h200_128k: 7
+    weight_gb_native: 880.0
+    kv_formula: csa_hca+indexer
+  training:
+    pretrain_tokens_t: 33
+    optimizer: Muon
+    train_precision: 混合
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 4096
+    - 16384
+    - 65536
+    - 1048576
+    rl_algos:
+    - GRPO
+    training_sources:
+    - https://arxiv.org/abs/2606.19348
+    - https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+  notes:
+  - total_b/active_b 为官方模型卡；HF safetensors.total=1.5988T 含 MTP，与估算 1598.8B 对齐。
+  - embedding_b 估算 vocab×hidden，未含输出头；输出头另约 0.927B。
+  - mtp_b=25.38 为 index 末片体积估算，见 tools/estimate_mtp.py。embedding_b、专家拆分为估算。无稠密 FFN 字段。无视觉。
+  - 前 3 层 Hash-MoE（num_hash_layers=3）。权重无 auto_map；vLLM 启动示例仍常加 --trust-remote-code。
+  sources:
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/config.json
+  - https://arxiv.org/abs/2606.19348
+  - https://www.deepseek.com/en/news/v4-preview/
+  - https://huggingface.co/docs/transformers/model_doc/deepseek_v4
+- slug: gemma-4-26b-a4b
+  name: Gemma 4 26B-A4B
+  vendor: Google DeepMind
+  hf_repo: google/gemma-4-26B-A4B
+  hf_url: https://huggingface.co/google/gemma-4-26B-A4B
+  license: Apache 2.0
+  license_url: https://ai.google.dev/gemma/docs/gemma_4_license
+  release_date: '2026-04-02'
+  model_type: gemma4
+  gated: false
+  params:
+    total_b: 25.2
+    active_b: 3.8
+    embedding_b: 0.738
+    output_head_b: 0
+    tied_embeddings: true
+    vision_encoder_b: 0.55
+    mtp_b: null
+    source: official
+  arch:
+    layers: 30
+    hidden_size: 2816
+    attention_heads: 16
+    kv_heads: 8
+    attention_type: local sliding + global GQA unified-KV
+    attention_layout: 25 sliding_attention + 5 full_attention
+    moe: true
+    routed_experts: 128
+    experts_per_token: 8
+    shared_experts: 1
+    moe_intermediate: 704
+    dense_intermediate: 2112
+    vocab_size: 262144
+    context_native: 262144
+    context_extended: null
+    rope: global p-RoPE theta=1e6 partial_rotary_factor=0.25; local theta=1e4
+    activation: gelu_pytorch_tanh
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: gemma4_vision 27L hidden=1152 ~550M official
+  weights:
+    dtype: BF16
+    shards: 2
+    size_gb: 51.6
+    variants:
+    - BF16
+    - IT
+    - QAT-GGUF
+  inference:
+    transformers_min: 5.5.0.dev0
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 22080
+    kv_128k_gb: 2.8941
+    fixed_state_gb: null
+    min_gpus_h100_128k: 1
+    min_gpus_h200_128k: 1
+    weight_gb_native: 50.4
+    kv_formula: gqa_sliding
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: TPUv6e
+    gpu_hours_m: null
+    context_stages: null
+    rl_algos: null
+    training_sources:
+    - https://arxiv.org/abs/2607.02770
+  notes:
+  - 官方仓名 google/gemma-4-26B-A4B；非 gated，无需镜像
+  - shared_experts 来自模型卡 1 shared；config 无该字段。dense_intermediate=intermediate_size=2112，是否即共享专家宽未核实
+  - embedding_b = 262144 × 2816；vision_encoder_b 官方约 550M
+  - vllm/sglang 模型卡未写，记 null
+  - 根目录 LICENSE 404，许可证以 license_link 为准
+  sources:
+  - https://huggingface.co/google/gemma-4-26B-A4B
+  - https://huggingface.co/google/gemma-4-26B-A4B/blob/main/config.json
+  - https://ai.google.dev/gemma/docs/gemma_4_license
+  - https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/
+  - https://ai.google.dev/gemma/docs/core/model_card_4
+  - https://arxiv.org/abs/2607.02770
+- slug: gemma-4-31b
+  name: Gemma 4 31B
+  vendor: Google DeepMind
+  hf_repo: google/gemma-4-31B
+  hf_url: https://huggingface.co/google/gemma-4-31B
+  license: Apache 2.0
+  license_url: https://ai.google.dev/gemma/docs/gemma_4_license
+  release_date: '2026-04-02'
+  model_type: gemma4
+  gated: false
+  params:
+    total_b: 30.7
+    active_b: 30.7
+    embedding_b: 1.409
+    output_head_b: 0
+    tied_embeddings: true
+    vision_encoder_b: 0.55
+    mtp_b: null
+    source: official
+  arch:
+    layers: 60
+    hidden_size: 5376
+    attention_heads: 32
+    kv_heads: 16
+    attention_type: local sliding + global GQA unified-KV
+    attention_layout: 50 sliding_attention + 10 full_attention
+    moe: false
+    routed_experts: null
+    experts_per_token: null
+    shared_experts: null
+    moe_intermediate: null
+    dense_intermediate: 21504
+    vocab_size: 262144
+    context_native: 262144
+    context_extended: null
+    rope: global p-RoPE theta=1e6 partial_rotary_factor=0.25; local theta=1e4
+    activation: gelu_pytorch_tanh
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: gemma4_vision 27L hidden=1152 ~550M official
+  weights:
+    dtype: BF16
+    shards: 2
+    size_gb: 62.5
+    variants:
+    - BF16
+    - IT
+    - QAT-GGUF
+    - QAT-w4a16
+  inference:
+    transformers_min: 5.5.0.dev0
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 88320
+    kv_128k_gb: 11.5763
+    fixed_state_gb: null
+    min_gpus_h100_128k: 2
+    min_gpus_h200_128k: 1
+    weight_gb_native: 61.4
+    kv_formula: gqa_sliding
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: TPUv6e
+    gpu_hours_m: null
+    context_stages: null
+    rl_algos: null
+    training_sources:
+    - https://arxiv.org/abs/2607.02770
+  notes:
+  - 官方仓名 google/gemma-4-31B；非 gated，config 取自该仓，无需镜像
+  - 仓库根目录 LICENSE 404，许可证以模型卡 license_link 为准
+  - embedding_b = 262144 × 5376（tie_word_embeddings=true）；vision_encoder_b 官方约 550M
+  - vllm/sglang 模型卡未写，记 null；提到 llama.cpp 处理聊天模板
+  - 31B 无音频 audio_config=null
+  - HF createdAt 2026-03-12，发布日取官方博客 2026-04-02
+  sources:
+  - https://huggingface.co/google/gemma-4-31B
+  - https://huggingface.co/google/gemma-4-31B/blob/main/config.json
+  - https://ai.google.dev/gemma/docs/gemma_4_license
+  - https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/
+  - https://ai.google.dev/gemma/docs/core/model_card_4
+  - https://arxiv.org/abs/2607.02770
+- slug: llama-4-maverick
+  name: Llama 4 Maverick
+  vendor: Meta
+  hf_repo: meta-llama/Llama-4-Maverick-17B-128E-Instruct
+  hf_url: https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct
+  license: Llama 4 Community License
+  license_url: https://www.llama.com/llama4/license/
+  release_date: '2025-04-05'
+  model_type: llama4
+  gated: true
+  params:
+    total_b: 400
+    active_b: 17
+    embedding_b: 1.034
+    output_head_b: 1.034
+    tied_embeddings: false
+    vision_encoder_b: 0.8
+    mtp_b: null
+    source: official
+  arch:
+    layers: 48
+    hidden_size: 5120
+    attention_heads: 40
+    kv_heads: 8
+    attention_type: GQA + iRoPE
+    attention_layout: 24 dense FFN + 24 MoE; NoPE every 4th layer
+    moe: true
+    routed_experts: 128
+    experts_per_token: 1
+    shared_experts: 1
+    moe_intermediate: 8192
+    dense_intermediate: 16384
+    vocab_size: 202048
+    context_native: 1048576
+    context_extended: null
+    rope: 500000.0
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: llama4_vision_model 34L hidden 1408
+  weights:
+    dtype: BF16
+    shards: 55
+    size_gb: 803.2
+    variants:
+    - BF16
+    - FP8
+  inference:
+    transformers_min: 4.51.0
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 196608
+    kv_128k_gb: 25.7698
+    fixed_state_gb: null
+    min_gpus_h100_128k: 12
+    min_gpus_h200_128k: 7
+    weight_gb_native: 800.0
+    kv_formula: gqa
+  training:
+    pretrain_tokens_t: 22
+    optimizer: null
+    train_precision: null
+    gpu_type: H100
+    gpu_hours_m: 2.38
+    context_stages:
+    - 262144
+    - 1048576
+    rl_algos: null
+    training_sources:
+    - https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md
+    - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+  notes:
+  - config 来自官方 meta-llama/Llama-4-Maverick-17B-128E-Instruct 仓（gated，用户授权后下载，2026-09-17）；data/raw/llama-4-maverick/config.mirror.unsloth.json
+    保留镜像版供对照。无 token 时 raw 仍 401，见 config_json_raw_fetch。
+  - 共享专家在 config 无独立字段；Meta 博客与 transformers Llama4TextMoe 固定 1 个 shared_expert。
+  - embedding_b 估算 vocab×hidden，未含输出头。单专家 / 视觉为估算。文本骨干估算约 401B，官方 400B。
+  - vLLM/SGLang 有 Llama 4 实现，最低版本官方卡未写。
+  sources:
+  - https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct
+  - https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct/blob/main/config.json
+  - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+  - https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md
+  - https://www.llama.com/llama4/license/
+- slug: llama-4-scout
+  name: Llama 4 Scout
+  vendor: Meta
+  hf_repo: meta-llama/Llama-4-Scout-17B-16E-Instruct
+  hf_url: https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct
+  license: Llama 4 Community License
+  license_url: https://www.llama.com/llama4/license/
+  release_date: '2025-04-05'
+  model_type: llama4
+  gated: true
+  params:
+    total_b: 109
+    active_b: 17
+    embedding_b: 1.034
+    output_head_b: 1.034
+    tied_embeddings: false
+    vision_encoder_b: 0.8
+    mtp_b: null
+    source: official
+  arch:
+    layers: 48
+    hidden_size: 5120
+    attention_heads: 40
+    kv_heads: 8
+    attention_type: GQA + iRoPE
+    attention_layout: 48 MoE layers; NoPE every 4th layer
+    moe: true
+    routed_experts: 16
+    experts_per_token: 1
+    shared_experts: 1
+    moe_intermediate: 8192
+    dense_intermediate: 16384
+    vocab_size: 202048
+    context_native: 10485760
+    context_extended: null
+    rope: 500000.0 + llama3 rope_scaling factor 16 original 8192
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: llama4_vision_model 34L hidden 1408
+  weights:
+    dtype: BF16
+    shards: 50
+    size_gb: 217.3
+    variants:
+    - BF16
+    - Int4 runtime
+  inference:
+    transformers_min: 4.51.0
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 196608
+    kv_128k_gb: 25.7698
+    fixed_state_gb: null
+    min_gpus_h100_128k: 4
+    min_gpus_h200_128k: 2
+    weight_gb_native: 218.0
+    kv_formula: gqa
+  training:
+    pretrain_tokens_t: 40
+    optimizer: null
+    train_precision: null
+    gpu_type: H100
+    gpu_hours_m: 5.0
+    context_stages:
+    - 262144
+    - 10485760
+    rl_algos: null
+    training_sources:
+    - https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md
+    - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+  notes:
+  - config 来自官方 meta-llama/Llama-4-Scout-17B-16E-Instruct 仓（gated，用户授权后下载，2026-09-17）；data/raw/llama-4-scout/config.mirror.unsloth.json
+    保留镜像版供对照。无 token 时 raw 仍 401，见 config_json_raw_fetch。
+  - 10M 上下文字段是 text_config.max_position_embeddings=10485760。rope_scaling 只覆盖到 128K 量级；更长靠 iRoPE。
+  - dense_intermediate 字段存在但本仓 48 层全是 MoE，没有稠密 FFN 层。
+  - use_qk_norm=true，与 Maverick 的 false 不同。
+  - 官方称预训练/后训练先按 256K，再扩到 10M。有效上下文未核实。
+  sources:
+  - https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct
+  - https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct/blob/main/config.json
+  - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+  - https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md
+- slug: muse-glimmer-30b
+  name: Muse Glimmer 30B
+  vendor: Meta
+  hf_repo: meta-models/Muse-Glimmer-30B
+  hf_url: https://huggingface.co/meta-models/Muse-Glimmer-30B
+  license: Apache 2.0
+  license_url: https://huggingface.co/meta-models/Muse-Glimmer-30B/blob/main/LICENSE
+  release_date: 2026-08
+  model_type: muse_glimmer
+  gated: false
+  params:
+    total_b: 29.6
+    active_b: 29.6
+    embedding_b: 1.345
+    output_head_b: 1.345
+    tied_embeddings: false
+    vision_encoder_b: 1.8
+    mtp_b: null
+    source: official
+  arch:
+    layers: 52
+    hidden_size: 6656
+    attention_heads: 32
+    kv_heads: 2
+    attention_type: GQA + sliding/full + gated attention
+    attention_layout: 39 sliding_attention + 13 full_attention; RoPE off on full layers
+    moe: false
+    routed_experts: null
+    experts_per_token: null
+    shared_experts: null
+    moe_intermediate: null
+    dense_intermediate: 19968
+    vocab_size: 202048
+    context_native: 131072
+    context_extended: null
+    rope: 500000.0 local layers only
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: ViT-G/14 50L width 1536 ~1.8B
+  weights:
+    dtype: BF16
+    shards: 2
+    size_gb: 59.6
+    variants:
+    - BF16
+    - GGUF Q4_K_M
+    - GGUF Q4_K_XL
+    - DFlash assistant
+    - ExecuTorch PTE
+  inference:
+    transformers_min: '5.15'
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 13936
+    kv_128k_gb: 1.8266
+    fixed_state_gb: null
+    min_gpus_h100_128k: 1
+    min_gpus_h200_128k: 1
+    weight_gb_native: 59.2
+    kv_formula: gqa_sliding
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 131072
+    rl_algos: null
+    training_sources:
+    - https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model
+    - https://huggingface.co/meta-models/Muse-Glimmer-30B
+  notes:
+  - 官方 29.6B 含视觉编码器，不是 30B 再加 1.8B。谱系文档若相加会重复计算。
+  - 发布日期模型卡只写 August 2026；HF createdAt 2026-08-09。
+  - transformers <5.15 会要 trust_remote_code；≥5.15 原生 muse_glimmer。
+  - DFlash 草稿头在 meta-models/Muse-Glimmer-30B-assistant：5 层、block_size=16、target_layer_ids=[1,13,25,37,49]，BF16 5.1GB。
+  - context 卡上写 131072+；config max_position_embeddings=131072。
+  sources:
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B/blob/main/config.json
+  - https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model
+  - https://ai.developer.meta.com/docs/muse-glimmer/get-the-model
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B-assistant
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B-ExecuTorch-PTE
+- slug: phi-4
+  name: Phi-4
+  vendor: Microsoft
+  hf_repo: microsoft/phi-4
+  hf_url: https://huggingface.co/microsoft/phi-4
+  license: MIT
+  license_url: https://huggingface.co/microsoft/phi-4/blob/main/LICENSE
+  release_date: '2024-12-12'
+  model_type: phi3
+  gated: false
+  params:
+    total_b: 14
+    active_b: 14
+    embedding_b: 0.514
+    output_head_b: 0.514
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: null
+    source: official
+  arch:
+    layers: 40
+    hidden_size: 5120
+    attention_heads: 40
+    kv_heads: 10
+    attention_type: GQA
+    attention_layout: 40 dense full-attention layers
+    moe: false
+    routed_experts: null
+    experts_per_token: null
+    shared_experts: null
+    moe_intermediate: null
+    dense_intermediate: 17920
+    vocab_size: 100352
+    context_native: 16384
+    context_extended: null
+    rope: 250000
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: null
+  weights:
+    dtype: BF16
+    shards: 6
+    size_gb: 29.3
+    variants:
+    - BF16
+  inference:
+    transformers_min: 4.47.0
+    vllm: null
+    sglang: null
+    trust_remote_code: false
+    kv_bytes_per_token: 204800
+    kv_128k_gb: 26.8435
+    fixed_state_gb: null
+    min_gpus_h100_128k: 1
+    min_gpus_h200_128k: 1
+    weight_gb_native: 28.0
+    kv_formula: gqa
+  training:
+    pretrain_tokens_t: 9.8
+    optimizer: null
+    train_precision: null
+    gpu_type: H100
+    gpu_hours_m: 0.97
+    context_stages:
+    - 16384
+    rl_algos:
+    - DPO
+    training_sources:
+    - https://huggingface.co/microsoft/phi-4
+    - https://arxiv.org/pdf/2412.08905
+  notes:
+  - model_type 仍是 phi3，architectures=Phi3ForCausalLM。
+  - 估算合计约 14.66B，官方称 14B。vLLM/SGLang 本卡未写最低版本。
+  - 官方训练约 9.8T token；公开网页截止约 2024-06。
+  - training.gpu_hours_m=0.97 估算自 HF 模型卡「1920 张 H100-80G × 21 天」：1920×21×24=967680 ≈ 0.97M GPU 小时。
+  sources:
+  - https://huggingface.co/microsoft/phi-4
+  - https://huggingface.co/microsoft/phi-4/blob/main/config.json
+  - https://arxiv.org/pdf/2412.08905
+- slug: minimax-m3
+  name: MiniMax-M3
+  vendor: MiniMax
+  hf_repo: MiniMaxAI/MiniMax-M3
+  hf_url: https://huggingface.co/MiniMaxAI/MiniMax-M3
+  license: MiniMax Community License
+  license_url: https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/LICENSE
+  release_date: '2026-06-01'
+  model_type: minimax_m3_vl
+  gated: false
+  params:
+    total_b: 428
+    active_b: 23
+    embedding_b: 1.229
+    output_head_b: 1.229
+    tied_embeddings: false
+    vision_encoder_b: 0.63
+    mtp_b: 7.45
+    mtp_method: shape_no_tensor
+    source: official
+  arch:
+    layers: 60
+    hidden_size: 6144
+    attention_heads: 64
+    kv_heads: 4
+    attention_type: GQA + MSA
+    attention_layout: 3 full GQA + 57 MSA; 3 dense FFN + 57 MoE
+    moe: true
+    routed_experts: 128
+    experts_per_token: 4
+    shared_experts: 1
+    moe_intermediate: 3072
+    dense_intermediate: 12288
+    vocab_size: 200064
+    context_native: 1048576
+    context_extended: null
+    rope: theta 5000000, rotary_dim 64, partial_rotary_factor 0.5
+    activation: swigluoai
+    norm: Gemma RMSNorm
+    mtp_layers: 1
+    vision_encoder: CLIP-style ViT 32L hidden 1280
+  weights:
+    dtype: BF16
+    shards: 59
+    size_gb: 854.2
+    variants:
+    - BF16
+    - MXFP8
+  inference:
+    transformers_min: 4.52.4
+    vllm: true
+    sglang: true
+    trust_remote_code: true
+    kv_bytes_per_token: 122880
+    kv_bytes_per_token_lower: 7968
+    kv_128k_gb: 16.1061
+    fixed_state_gb: null
+    min_gpus_h100_128k: 13
+    min_gpus_h200_128k: 7
+    weight_gb_native: 856.0
+    kv_formula: gqa_msa
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages: null
+    rl_algos: null
+    training_sources: []
+  notes:
+  - total_b/active_b 官方写约 428B / 约 23B。HF safetensors.total=427.04B。
+  - embedding_b 估算 vocab×hidden。vision_encoder_b 估算约 0.63B，不含投影；官方未给视觉单独参数量。
+  - mtp_b≈7.45B 为估算，见 tools/estimate_mtp.py（shape）。weight_map 无 MTP 张量；config 有 num_nextn_predict_layers=1 与 num_mtp_modules=7。
+  - auto_map 仅 AutoConfig，加载配置需 trust_remote_code。transformers 文档类为 MiniMaxM3VL。
+  sources:
+  - https://huggingface.co/MiniMaxAI/MiniMax-M3
+  - https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/config.json
+  - https://www.minimax.io/blog/minimax-m3
+  - https://arxiv.org/abs/2606.13392
+  - https://huggingface.co/docs/transformers/model_doc/minimax_m3_vl
+  - https://huggingface.co/MiniMaxAI/MiniMax-M3-MXFP8
+- slug: mistral-large-3
+  name: Mistral Large 3
+  vendor: Mistral
+  hf_repo: mistralai/Mistral-Large-3-675B-Instruct-2512
+  hf_url: https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512
+  license: Apache 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
+  release_date: '2025-12-02'
+  model_type: null
+  gated: false
+  params:
+    total_b: 675
+    active_b: 41
+    embedding_b: 0.94
+    output_head_b: 0.94
+    tied_embeddings: false
+    vision_encoder_b: 2.5
+    mtp_b: null
+    source: official
+  arch:
+    layers: 61
+    hidden_size: 7168
+    attention_heads: 128
+    kv_heads: 128
+    attention_type: MLA
+    attention_layout: 61 MLA; first 3 dense FFN + 58 MoE
+    moe: true
+    routed_experts: 128
+    experts_per_token: 4
+    shared_experts: 1
+    moe_intermediate: 4096
+    dense_intermediate: 16384
+    vocab_size: 131072
+    context_native: 294912
+    context_extended: 262144
+    rope: theta 10000 + YaRN factor 36 original 8192
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: 48L hidden 1664; official 2.5B
+  weights:
+    dtype: FP8
+    shards: 272
+    size_gb: 681.5
+    variants:
+    - FP8
+    - BF16
+    - NVFP4
+    - Eagle
+  inference:
+    transformers_min: null
+    vllm: true
+    sglang: null
+    trust_remote_code: false
+    kv_bytes_per_token: 70272
+    kv_128k_gb: 9.2107
+    fixed_state_gb: null
+    min_gpus_h100_128k: 10
+    min_gpus_h200_128k: 6
+    weight_gb_native: 675.0
+    kv_formula: mla
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: H200
+    gpu_hours_m: null
+    context_stages:
+    - 8192
+    - 294912
+    rl_algos: null
+    training_sources:
+    - https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512
+    - https://mistral.ai/news/mistral-3/
+  notes:
+  - 不 gated。无 Hugging Face config.json（404）；超参来自 params.json。无独立 LICENSE 文件（404），README 声明 Apache 2.0。
+  - 官方未进 transformers。vLLM ≥ 1.12.0，config_format/load_format/tokenizer_mode=mistral。SGLang 本卡未写。
+  - 模型卡写 256K 上下文；params.json max_position_embeddings=294912；vLLM 示例 262144。context_native 取 params.json，context_extended
+    记 vLLM 示例 262144。
+  - 官方拆分 673B 语言 / 39B 激活 + 2.5B 视觉；对外 675B / 41B。
+  - embedding_b 估算 vocab×dim，未含输出头；params.json dim=7168，tied_embeddings=false。
+  - params.json 无 hidden_act / activation；vLLM 把 Mistral 的 activation 默认成 silu，Large 3 走 DeepseekV3ForCausalLM。记 silu。
+  sources:
+  - https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512
+  - https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512/blob/main/params.json
+  - https://mistral.ai/news/mistral-3/
+- slug: kimi-k3
+  name: Kimi-K3
+  vendor: Moonshot
+  hf_repo: moonshotai/Kimi-K3
+  hf_url: https://huggingface.co/moonshotai/Kimi-K3
+  license: Kimi K3 License
+  license_url: https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE
+  release_date: '2026-07-27'
+  model_type: kimi_k3
+  gated: false
+  params:
+    total_b: 2800
+    active_b: 104
+    embedding_b: 1.174
+    output_head_b: 1.174
+    tied_embeddings: false
+    vision_encoder_b: 0.401
+    mtp_b: 0
+    mtp_method: config_zero
+    source: official
+  arch:
+    layers: 93
+    hidden_size: 7168
+    attention_heads: 96
+    kv_heads: 96
+    attention_type: KDA + Gated MLA
+    attention_layout: 69 KDA + 24 Gated MLA
+    moe: true
+    routed_experts: 896
+    experts_per_token: 16
+    shared_experts: 2
+    moe_intermediate: 3072
+    dense_intermediate: 33792
+    vocab_size: 163840
+    context_native: 1048576
+    context_extended: null
+    rope: null
+    activation: situ
+    norm: RMSNorm
+    mtp_layers: 0
+    vision_encoder: MoonViT-V2
+  weights:
+    dtype: MXFP4 weights / MXFP8 activations
+    shards: 96
+    size_gb: 1560.9
+    variants:
+    - MXFP4
+  inference:
+    transformers_min: null
+    vllm: true
+    sglang: true
+    trust_remote_code: true
+    kv_bytes_per_token: 27648
+    kv_128k_gb: 3.6239
+    fixed_state_gb: 0.4612
+    min_gpus_h100_128k: 20
+    min_gpus_h200_128k: 12
+    weight_gb_native: 1400.0
+    kv_formula: kda_mla
+  training:
+    pretrain_tokens_t: null
+    optimizer: Per-Head Muon
+    train_precision: null
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 8192
+    - 65536
+    - 262144
+    - 1048576
+    rl_algos: null
+    training_sources:
+    - https://arxiv.org/abs/2607.24653
+    - https://www.kimi.com/blog/kimi-k3
+  notes:
+  - 权重日期按谱系/官方 GitHub 对应 2026-07-27；产品上线 2026-07-16/17。HF createdAt=2026-06-13。
+  - embedding_b 估算 vocab×hidden；模型卡词表写约 160K，config 为 163840。
+  - vision_encoder_b=0.401 官方。mtp_b=0 因 num_nextn_predict_layers=0。
+  - rope_theta 未出现在 config，标未公开。LatentMoE 维 routed_expert_hidden_size=3584。AttnRes attn_res_block_size=12。
+  - 必须 trust_remote_code。transformers 最低版本未公开；config 写入 4.56.2。
+  sources:
+  - https://huggingface.co/moonshotai/Kimi-K3
+  - https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json
+  - https://www.kimi.com/blog/kimi-k3
+  - https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf
+  - https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE
+- slug: nemotron-3-nano
+  name: Nemotron 3 Nano
+  vendor: NVIDIA
+  hf_repo: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+  hf_url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+  license: NVIDIA Nemotron Open Model License
+  license_url: https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/
+  release_date: '2025-12-15'
+  model_type: nemotron_h
+  gated: false
+  params:
+    total_b: 31.6
+    active_b: 3.2
+    embedding_b: 0.352
+    output_head_b: 0.352
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: null
+    source: official
+  arch:
+    layers: 52
+    hidden_size: 2688
+    attention_heads: 32
+    kv_heads: 2
+    attention_type: Mamba-2 + GQA + MoE
+    attention_layout: 23 Mamba-2 + 23 MoE + 6 GQA; hybrid_override_pattern MEMEM*...
+    moe: true
+    routed_experts: 128
+    experts_per_token: 6
+    shared_experts: 1
+    moe_intermediate: 1856
+    dense_intermediate: 1856
+    vocab_size: 131072
+    context_native: 262144
+    context_extended: 1048576
+    rope: 10000
+    activation: relu2
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: null
+  weights:
+    dtype: BF16
+    shards: 13
+    size_gb: 63.2
+    variants:
+    - BF16
+    - Base BF16
+    - FP8
+  inference:
+    transformers_min: 5.3.0
+    vllm: true
+    sglang: true
+    trust_remote_code: true
+    kv_bytes_per_token: 6144
+    kv_128k_gb: 0.8053
+    fixed_state_gb: 0.0505
+    min_gpus_h100_128k: 1
+    min_gpus_h200_128k: 1
+    weight_gb_native: 63.2
+    kv_formula: mamba_gqa
+  training:
+    pretrain_tokens_t: 25
+    optimizer: AdamW
+    train_precision: BF16
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 8192
+    - 1048576
+    rl_algos:
+    - GRPO
+    training_sources:
+    - https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+    - https://docs.nvidia.com/nemotron/latest/nemotron/nano3/pretrain.html
+    - https://arxiv.org/abs/2512.20848
+  notes:
+  - params.total_b/active_b 取家族页 31.6B / 3.2B（含嵌入约 3.6B）。本卡写 30B / 3.5B，不一致，见模型卡。
+  - LICENSE 文件 404；许可名以 front matter license_name 为准。
+  - transformers ≥5.3.0 原生；config 仍有 auto_map。vLLM 示例带 --trust-remote-code。yaml trust_remote_code=true 表示启动脚本常用该旗标。
+  - 专家按 relu2 两矩阵估算才能对上 31.6B；三矩阵 SwiGLU 会到 44B 专家，对不上。
+  - config 默认 256K，正文称可到 1M。
+  sources:
+  - https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+  - https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/blob/main/config.json
+  - https://research.nvidia.com/labs/nemotron/Nemotron-3/
+  - https://arxiv.org/abs/2512.20848
+- slug: gpt-oss-120b
+  name: gpt-oss-120b
+  vendor: OpenAI
+  hf_repo: openai/gpt-oss-120b
+  hf_url: https://huggingface.co/openai/gpt-oss-120b
+  license: Apache 2.0
+  license_url: https://huggingface.co/openai/gpt-oss-120b/blob/main/LICENSE
+  release_date: '2025-08-05'
+  model_type: gpt_oss
+  gated: false
+  params:
+    total_b: 116.83
+    active_b: 5.13
+    embedding_b: 0.579
+    output_head_b: 0.579
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: null
+    source: official
+  arch:
+    layers: 36
+    hidden_size: 2880
+    attention_heads: 64
+    kv_heads: 8
+    attention_type: GQA + sliding/full + attention sink
+    attention_layout: 18 sliding_attention + 18 full_attention
+    moe: true
+    routed_experts: 128
+    experts_per_token: 4
+    shared_experts: null
+    moe_intermediate: 2880
+    dense_intermediate: 2880
+    vocab_size: 201088
+    context_native: 131072
+    context_extended: null
+    rope: YaRN factor=32 original=4096 theta=150000
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: null
+    vision_encoder: null
+  weights:
+    dtype: MXFP4
+    shards: 22
+    size_gb: 130.5
+    variants:
+    - MXFP4
+  inference:
+    transformers_min: 4.55.0.dev0
+    vllm: true
+    sglang: null
+    trust_remote_code: false
+    kv_bytes_per_token: 36900
+    kv_128k_gb: 4.8366
+    fixed_state_gb: null
+    min_gpus_h100_128k: 1
+    min_gpus_h200_128k: 1
+    weight_gb_native: 58.41
+    kv_formula: gqa_sliding
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: H100
+    gpu_hours_m: 2.1
+    context_stages:
+    - 4096
+    - 131072
+    rl_algos: null
+    training_sources:
+    - https://huggingface.co/openai/gpt-oss-120b
+    - https://arxiv.org/abs/2508.10925
+    - https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf
+  notes:
+  - 官方 Table 1：总参 116.83B、激活 5.13B、MLP 114.71B、Attention 0.96B、Embed+Unembed 1.16B；README 常写 117B/5.1B。embedding_b 只计输入嵌入
+    0.579B，不含输出头。
+  - 官方模型卡：NVIDIA H100，gpt-oss-120b 全流程 2.1M GPU 小时。预训练 token 只写 trillions，未给精确数。
+  - Unembedding 计入激活，Embedding 不计
+  - shared_experts 未公开/无
+  - shards/size_gb 含 original/；根目录 transformers 权重 15 片约 65.3GB。官方 checkpoint 口径 60.8GiB
+  - sglang 模型卡未写，记 null
+  - vLLM 模型卡示例为 0.10.1+gptoss，不代表当前最低
+  - attention sink 在论文/参考实现，不在 config 字段
+  sources:
+  - https://huggingface.co/openai/gpt-oss-120b
+  - https://huggingface.co/openai/gpt-oss-120b/blob/main/config.json
+  - https://arxiv.org/abs/2508.10925
+  - https://openai.com/index/introducing-gpt-oss/
+  - https://github.com/openai/gpt-oss
+- slug: qwen3.5-397b-a17b
+  name: Qwen3.5-397B-A17B
+  vendor: Qwen
+  hf_repo: Qwen/Qwen3.5-397B-A17B
+  hf_url: https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+  license: Apache 2.0
+  license_url: https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/main/LICENSE
+  release_date: '2026-02-16'
+  model_type: qwen3_5_moe
+  gated: false
+  params:
+    total_b: 397
+    active_b: 17
+    embedding_b: 1.02
+    output_head_b: 1.02
+    tied_embeddings: false
+    vision_encoder_b: 0.43
+    mtp_b: 6.53
+    mtp_method: shape
+    source: official
+  arch:
+    layers: 60
+    hidden_size: 4096
+    attention_heads: 32
+    kv_heads: 2
+    attention_type: Gated DeltaNet + Gated Attention GQA
+    attention_layout: 45 linear_attention + 15 full_attention
+    moe: true
+    routed_experts: 512
+    experts_per_token: 10
+    shared_experts: 1
+    moe_intermediate: 1024
+    dense_intermediate: null
+    vocab_size: 248320
+    context_native: 262144
+    context_extended: 1010000
+    rope: mRoPE theta=10000000 mrope_section=[11,11,10] partial_rotary_factor=0.25
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: 1
+    vision_encoder: ViT depth=27 hidden=1152 intermediate=4304 out=4096
+  weights:
+    dtype: BF16
+    shards: 94
+    size_gb: 806.8
+    variants:
+    - BF16
+    - FP8
+    - GPTQ-Int4
+  inference:
+    transformers_min: 4.57.0.dev0
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 30720
+    kv_128k_gb: 4.0265
+    fixed_state_gb: 0.1961
+    min_gpus_h100_128k: 12
+    min_gpus_h200_128k: 7
+    weight_gb_native: 794.0
+    kv_formula: gdn_gqa
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 262144
+    - 1010000
+    rl_algos: null
+    training_sources:
+    - https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+    - https://qwen.ai/blog?id=qwen3.5
+  notes:
+  - 超参在 text_config / vision_config 嵌套字段
+  - embedding_b 估算 vocab×hidden，未含输出头；vision_encoder_b 估算约 0.43B，官方未单列
+  - shared_experts 模型卡写 1；config 仅 shared_expert_intermediate_size=1024
+  - dense_intermediate 未公开
+  - mtp_b≈6.53B 为估算，见 tools/estimate_mtp.py（shape）
+  - YaRN 扩到 1,010,000 见模型卡，需推理时覆盖 rope_parameters
+  - transformers_min 取自 config；模型卡要求 git main 的最新 transformers
+  sources:
+  - https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+  - https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/main/config.json
+  - https://qwen.ai/blog?id=qwen3.5
+- slug: qwen3.8-2.4t-a95b
+  name: Qwen3.8-2.4T-A95B
+  vendor: Qwen
+  hf_repo: Qwen/Qwen3.8-2.4T-A95B
+  hf_url: https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B
+  license: Qwen3.8-Max License
+  license_url: https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/main/LICENSE
+  release_date: '2026-08-12'
+  model_type: qwen3_5_moe_text
+  gated: false
+  params:
+    total_b: 2400
+    active_b: 95
+    embedding_b: 2.03
+    output_head_b: 2.03
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: 26.12
+    mtp_method: shape
+    source: official
+  arch:
+    layers: 92
+    hidden_size: 8192
+    attention_heads: 64
+    kv_heads: 4
+    attention_type: Gated DeltaNet + Gated Attention GQA
+    attention_layout: 69 linear_attention + 23 full_attention
+    moe: true
+    routed_experts: 512
+    experts_per_token: 10
+    shared_experts: 1
+    moe_intermediate: 2048
+    dense_intermediate: null
+    vocab_size: 248320
+    context_native: 262144
+    context_extended: 1010000
+    rope: theta=10000000 partial_rotary_factor=0.25 rope_type=default
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: 1
+    vision_encoder: null
+  weights:
+    dtype: BF16
+    shards: 213
+    size_gb: 4892.4
+    variants:
+    - BF16
+    - FP8
+  inference:
+    transformers_min: 4.57.3
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 94208
+    kv_128k_gb: 12.348
+    fixed_state_gb: 0.5992
+    min_gpus_h100_128k: 67
+    min_gpus_h200_128k: 38
+    weight_gb_native: 4800.0
+    kv_formula: gdn_gqa
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 262144
+    - 1010000
+    rl_algos: null
+    training_sources:
+    - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B
+    - https://qwen.ai/blog?id=qwen3.8
+  notes:
+  - total_b/active_b 官方 2.4T/95B；embedding_b 估算 vocab×hidden，未含输出头
+  - shared_experts 模型卡写 1；config 仅有 shared_expert_intermediate_size=2048，无 n_shared_experts
+  - dense_intermediate 未公开，全部层为 MoE
+  - context_extended 模型卡写可扩到 1,010,000；本仓库 config.rope_parameters.rope_type=default，未写入 YaRN
+  - mtp_b≈26.12B 为估算，见 tools/estimate_mtp.py（shape）
+  - transformers_min 取自 config.transformers_version，模型卡未声明最低版本；主推 vLLM/SGLang/TokenSpeed
+  - 开源卡纯文本、思考不可关；云 Max 另有视觉与非思考
+  sources:
+  - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B
+  - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/main/config.json
+  - https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/main/LICENSE
+  - https://qwen.ai/blog?id=qwen3.8
+- slug: hy4-preview
+  name: Hy4-preview
+  vendor: Tencent Hunyuan
+  hf_repo: tencent/Hy4-preview
+  hf_url: https://huggingface.co/tencent/Hy4-preview
+  license: Apache-2.0
+  license_url: https://huggingface.co/tencent/Hy4-preview/blob/main/LICENSE
+  release_date: '2026-08-28'
+  model_type: hy_v4
+  gated: false
+  params:
+    total_b: 770
+    active_b: 49
+    embedding_b: 0.742
+    output_head_b: 0.742
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: 10
+    mtp_method: official
+    source: official
+  arch:
+    layers: 78
+    hidden_size: 6144
+    attention_heads: 64
+    kv_heads: 8
+    attention_type: Gated DSA
+    attention_layout: 78 Gated DSA; IndexCache 21 full + 57 shared; 1 dense FFN + 77 MoE
+    moe: true
+    routed_experts: 256
+    experts_per_token: 8
+    shared_experts: 1
+    moe_intermediate: 2048
+    dense_intermediate: 18432
+    vocab_size: 120832
+    context_native: 1048576
+    context_extended: null
+    rope: theta 10000000, rope_type default
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: 1
+    vision_encoder: null
+  weights:
+    dtype: BF16
+    shards: 131
+    size_gb: 1560.0
+    variants:
+    - BF16
+    - FP8
+  inference:
+    transformers_min: 5.16.2
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 99840
+    kv_128k_gb: 13.0862
+    fixed_state_gb: null
+    min_gpus_h100_128k: 22
+    min_gpus_h200_128k: 13
+    weight_gb_native: 1540.0
+    kv_formula: mla_dsa+indexer
+  training:
+    pretrain_tokens_t: null
+    optimizer: null
+    train_precision: null
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages: null
+    rl_algos: null
+    training_sources: []
+  notes:
+  - total_b=770 / active_b=49 为官方骨干、不含 MTP。官方 MTP 另计 10B 总 / 0.7B 激活。HF safetensors.total=780.0B。
+  - embedding_b 估算 vocab×hidden。无视觉。
+  - iHC 四条残差流 hc_mult=4。preview 规格不保证转正后不变。
+  - transformers_min 取自 config.transformers_version=5.16.2；官方生产路径为 vLLM/SGLang 镜像。
+  sources:
+  - https://huggingface.co/tencent/Hy4-preview
+  - https://huggingface.co/tencent/Hy4-preview/blob/main/config.json
+  - https://github.com/Tencent-Hunyuan/Hy4-preview
+  - https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/
+  - https://huggingface.co/tencent/Hy4-preview-FP8
+- slug: glm-5.3
+  name: GLM-5.3
+  vendor: Zhipu / Z.AI
+  hf_repo: zai-org/GLM-5.3
+  hf_url: https://huggingface.co/zai-org/GLM-5.3
+  license: GLM-5.3 License
+  license_url: https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE
+  release_date: '2026-08-25'
+  model_type: glm_moe_dsa
+  gated: false
+  params:
+    total_b: 744
+    active_b: 40
+    embedding_b: 0.952
+    output_head_b: 0.952
+    tied_embeddings: false
+    vision_encoder_b: null
+    mtp_b: 9.9
+    mtp_method: shape
+    source: official
+  arch:
+    layers: 78
+    hidden_size: 6144
+    attention_heads: 64
+    kv_heads: 64
+    attention_type: MLA + DSA
+    attention_layout: 78 MLA-DSA; indexer 21 full + 57 shared; first 3 dense MLP
+    moe: true
+    routed_experts: 256
+    experts_per_token: 8
+    shared_experts: 1
+    moe_intermediate: 2048
+    dense_intermediate: 12288
+    vocab_size: 154880
+    context_native: 1048576
+    context_extended: null
+    rope: theta=8000000 rope_type=default rope_interleave=true
+    activation: silu
+    norm: RMSNorm
+    mtp_layers: 1
+    vision_encoder: null
+  weights:
+    dtype: FP8
+    shards: 141
+    size_gb: 755.6
+    variants:
+    - FP8
+    - BF16
+  inference:
+    transformers_min: 5.15.0
+    vllm: true
+    sglang: true
+    trust_remote_code: false
+    kv_bytes_per_token: 99840
+    kv_128k_gb: 13.0862
+    fixed_state_gb: null
+    min_gpus_h100_128k: 11
+    min_gpus_h200_128k: 6
+    weight_gb_native: 744.0
+    kv_formula: mla_dsa+indexer
+  training:
+    pretrain_tokens_t: 28.5
+    optimizer: Muon
+    train_precision: null
+    gpu_type: null
+    gpu_hours_m: null
+    context_stages:
+    - 4096
+    - 32768
+    - 131072
+    - 200000
+    rl_algos:
+    - GRPO
+    training_sources:
+    - https://arxiv.org/abs/2602.15763
+    - https://github.com/zai-org/GLM-5
+  notes:
+  - 选 GLM-5 系列最新开源旗舰权重 zai-org/GLM-5.3，而非 5.2；Flash 是另一基座 320B-A18B
+  - total_b/active_b 来自 GLM-5 GitHub 表 744B-A40B 与 GLM-5 论文；本模型卡只写与 5.2 同一基座
+  - embedding_b 估算 vocab×hidden，未含输出头；mtp_b≈9.9B 为估算，见 tools/estimate_mtp.py（shape）
+  - 许可证是 GLM-5.3 License，不是 MIT；收入超 100 亿美元的 MaaS 须安全审查
+  - release_date 用 HF createdAt 2026-08-25；博客 2026-08-14
+  - transformers_min 取自 config.transformers_version；generation_config 写 5.12.0
+  - BF16 变体在 zai-org/GLM-5.3-BF16，282 分片 1506.7GB
+  sources:
+  - https://huggingface.co/zai-org/GLM-5.3
+  - https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json
+  - https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE
+  - https://github.com/zai-org/GLM-5
+  - https://z.ai/blog/glm-5.3
+  - https://arxiv.org/abs/2602.15763
+  - https://arxiv.org/abs/2603.12201

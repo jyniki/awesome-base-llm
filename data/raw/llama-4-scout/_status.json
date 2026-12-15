@@ -1,0 +1,35 @@
+{
+  "repo": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+  "slug": "llama-4-scout",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 50,
+  "safetensors_gb": 217.3,
+  "files": 64,
+  "mirror_repo": "unsloth/Llama-4-Scout-17B-16E-Instruct",
+  "mirror_status": {
+    "config.json": 200,
+    "README.md": 200,
+    "LICENSE": 200,
+    "generation_config.json": 200,
+    "tokenizer_config.json": 200,
+    "api": 200
+  },
+  "config_source": "official meta-llama (user download 2026-09-17)",
+  "mirrors": {
+    "generation_config.json": "unsloth/Llama-4-Scout-17B-16E-Instruct",
+    "tokenizer_config.json": "unsloth/Llama-4-Scout-17B-16E-Instruct",
+    "model.safetensors.index.json": "unsloth/Llama-4-Scout-17B-16E-Instruct"
+  },
+  "params.json": 403,
+  "model.safetensors.index.json": 200,
+  "model.safetensors.index.json.gz": 200,
+  "consolidated.safetensors.index.json": 403,
+  "checked_at": "2026-09-16T12:53:29Z",
+  "last_modified": "2025-05-22T23:44:50.000Z",
+  "config_json_raw_fetch": 401
+}

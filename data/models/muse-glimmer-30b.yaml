@@ -1,0 +1,83 @@
+slug: muse-glimmer-30b
+name: Muse Glimmer 30B
+vendor: Meta
+hf_repo: meta-models/Muse-Glimmer-30B
+hf_url: https://huggingface.co/meta-models/Muse-Glimmer-30B
+license: Apache 2.0
+license_url: https://huggingface.co/meta-models/Muse-Glimmer-30B/blob/main/LICENSE
+release_date: 2026-08
+model_type: muse_glimmer
+gated: false
+params:
+  total_b: 29.6
+  active_b: 29.6
+  embedding_b: 1.345
+  output_head_b: 1.345
+  tied_embeddings: false
+  vision_encoder_b: 1.8
+  mtp_b: null
+  source: official
+arch:
+  layers: 52
+  hidden_size: 6656
+  attention_heads: 32
+  kv_heads: 2
+  attention_type: "GQA + sliding/full + gated attention"
+  attention_layout: "39 sliding_attention + 13 full_attention; RoPE off on full layers"
+  moe: false
+  routed_experts: null
+  experts_per_token: null
+  shared_experts: null
+  moe_intermediate: null
+  dense_intermediate: 19968
+  vocab_size: 202048
+  context_native: 131072
+  context_extended: null
+  rope: "500000.0 local layers only"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: "ViT-G/14 50L width 1536 ~1.8B"
+weights:
+  dtype: BF16
+  shards: 2
+  size_gb: 59.6
+  variants: ["BF16", "GGUF Q4_K_M", "GGUF Q4_K_XL", "DFlash assistant", "ExecuTorch PTE"]
+inference:
+  transformers_min: "5.15"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 13936
+  kv_128k_gb: 1.8266
+  fixed_state_gb: null
+  min_gpus_h100_128k: 1
+  min_gpus_h200_128k: 1
+  weight_gb_native: 59.20
+  kv_formula: gqa_sliding
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [131072]
+  rl_algos: null
+  training_sources:
+    - https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model
+    - https://huggingface.co/meta-models/Muse-Glimmer-30B
+
+notes:
+  - "官方 29.6B 含视觉编码器，不是 30B 再加 1.8B。谱系文档若相加会重复计算。"
+  - "发布日期模型卡只写 August 2026；HF createdAt 2026-08-09。"
+  - "transformers <5.15 会要 trust_remote_code；≥5.15 原生 muse_glimmer。"
+  - "DFlash 草稿头在 meta-models/Muse-Glimmer-30B-assistant：5 层、block_size=16、target_layer_ids=[1,13,25,37,49]，BF16 5.1GB。"
+  - "context 卡上写 131072+；config max_position_embeddings=131072。"
+sources:
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B/blob/main/config.json
+  - https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model
+  - https://ai.developer.meta.com/docs/muse-glimmer/get-the-model
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B-assistant
+  - https://huggingface.co/meta-models/Muse-Glimmer-30B-ExecuTorch-PTE

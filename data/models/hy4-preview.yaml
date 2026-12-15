@@ -1,0 +1,79 @@
+slug: hy4-preview
+name: Hy4-preview
+vendor: Tencent Hunyuan
+hf_repo: tencent/Hy4-preview
+hf_url: https://huggingface.co/tencent/Hy4-preview
+license: Apache-2.0
+license_url: https://huggingface.co/tencent/Hy4-preview/blob/main/LICENSE
+release_date: 2026-08-28
+model_type: hy_v4
+gated: false
+params:
+  total_b: 770
+  active_b: 49
+  embedding_b: 0.742
+  output_head_b: 0.742
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: 10
+  mtp_method: official
+  source: official
+arch:
+  layers: 78
+  hidden_size: 6144
+  attention_heads: 64
+  kv_heads: 8
+  attention_type: "Gated DSA"
+  attention_layout: "78 Gated DSA; IndexCache 21 full + 57 shared; 1 dense FFN + 77 MoE"
+  moe: true
+  routed_experts: 256
+  experts_per_token: 8
+  shared_experts: 1
+  moe_intermediate: 2048
+  dense_intermediate: 18432
+  vocab_size: 120832
+  context_native: 1048576
+  context_extended: null
+  rope: "theta 10000000, rope_type default"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: null
+weights:
+  dtype: BF16
+  shards: 131
+  size_gb: 1560.0
+  variants: ["BF16", "FP8"]
+inference:
+  transformers_min: "5.16.2"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 99840
+  kv_128k_gb: 13.0862
+  fixed_state_gb: null
+  min_gpus_h100_128k: 22
+  min_gpus_h200_128k: 13
+  weight_gb_native: 1540.00
+  kv_formula: mla_dsa+indexer
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+
+notes:
+  - "total_b=770 / active_b=49 为官方骨干、不含 MTP。官方 MTP 另计 10B 总 / 0.7B 激活。HF safetensors.total=780.0B。"
+  - "embedding_b 估算 vocab×hidden。无视觉。"
+  - "iHC 四条残差流 hc_mult=4。preview 规格不保证转正后不变。"
+  - "transformers_min 取自 config.transformers_version=5.16.2；官方生产路径为 vLLM/SGLang 镜像。"
+sources:
+  - https://huggingface.co/tencent/Hy4-preview
+  - https://huggingface.co/tencent/Hy4-preview/blob/main/config.json
+  - https://github.com/Tencent-Hunyuan/Hy4-preview
+  - https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/
+  - https://huggingface.co/tencent/Hy4-preview-FP8

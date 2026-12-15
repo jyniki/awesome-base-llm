@@ -1,0 +1,18 @@
+{
+  "repo": "deepseek-ai/DeepSeek-V4-Pro",
+  "slug": "deepseek-v4-pro",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 64,
+  "safetensors_gb": 864.7,
+  "files": 91,
+  "mirrors": {},
+  "model.safetensors.index.json": 200,
+  "consolidated.safetensors.index.json": 404,
+  "checked_at": "2026-09-16T12:53:24Z",
+  "last_modified": "2026-06-22T12:12:50.000Z"
+}

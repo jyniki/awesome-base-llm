@@ -1,0 +1,142 @@
+site_name: 开源基础模型演进路线
+docs_dir: docs
+site_dir: site
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换到暗色模式
+    - scheme: slate
+      primary: blue grey
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换到亮色模式
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.details
+  - pymdownx.tabbed
+  - attr_list
+  - md_in_html
+  - pymdownx.snippets:
+      base_path: ['.']
+
+extra_javascript:
+  - https://unpkg.com/mermaid@11/dist/mermaid.min.js
+  - javascripts/mermaid-init.js
+
+plugins:
+  - search:
+      lang:
+        - zh
+        - en
+
+exclude_docs: |
+  30-model-cards/_TEMPLATE.md
+
+validation:
+  links:
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - 总览:
+    - index.md
+    - 开源模型时间线: 00-overview/timeline.md
+    - 趋势线: 00-overview/trends.md
+    - 评测口径演进: 00-overview/benchmark-evolution.md
+    - 谱系对照表: 00-overview/comparison.md
+    - 选型指南: 00-overview/selection-guide.md
+    - 写作规范: style.md
+  - 技术路线:
+    - 架构路线：Dense → MoE → 混合: 10-routes/architecture.md
+    - 注意力与长上下文: 10-routes/attention-long-context.md
+    - 训练范式: 10-routes/training-paradigm.md
+    - 效率与推理: 10-routes/efficiency-inference.md
+    - 多模态原生: 10-routes/multimodal-native.md
+    - 位置编码: 10-routes/position-encoding.md
+    - 分词与词表: 10-routes/tokenizer-vocab.md
+    - 小模型与端侧: 10-routes/small-edge-models.md
+  - 厂商谱系:
+    - 中国:
+      - DeepSeek: 20-lineages/deepseek.md
+      - Qwen（阿里）: 20-lineages/qwen.md
+      - Kimi（月之暗面）: 20-lineages/kimi.md
+      - GLM（智谱）: 20-lineages/glm.md
+      - MiniMax: 20-lineages/minimax.md
+      - 混元（腾讯）: 20-lineages/hunyuan.md
+      - InternLM（上海 AI Lab）: 20-lineages/internlm.md
+      - Step（阶跃星辰）: 20-lineages/step.md
+    - 海外:
+      - Llama（Meta）: 20-lineages/llama.md
+      - Mistral: 20-lineages/mistral.md
+      - Gemma（Google）: 20-lineages/gemma.md
+      - 其他：Phi / Nemotron / OLMo / gpt-oss: 20-lineages/others.md
+    - 跨厂商:
+      - 代码专用线: 20-lineages/code-models.md
+  - 模型架构:
+    - 30-model-cards/README.md
+    - 中国:
+      - DeepSeek-V4-Pro: 30-model-cards/deepseek-v4-pro.md
+      - DeepSeek-V4-Flash: 30-model-cards/deepseek-v4-flash.md
+      - Qwen3.8-2.4T-A95B: 30-model-cards/qwen3.8-2.4t-a95b.md
+      - Qwen3.5-397B-A17B: 30-model-cards/qwen3.5-397b-a17b.md
+      - Kimi-K3: 30-model-cards/kimi-k3.md
+      - GLM-5.3: 30-model-cards/glm-5.3.md
+      - MiniMax-M3: 30-model-cards/minimax-m3.md
+      - Hy4-preview: 30-model-cards/hy4-preview.md
+    - 海外:
+      - Llama 4 Maverick: 30-model-cards/llama-4-maverick.md
+      - Llama 4 Scout: 30-model-cards/llama-4-scout.md
+      - Muse Glimmer 30B: 30-model-cards/muse-glimmer-30b.md
+      - Mistral Large 3: 30-model-cards/mistral-large-3.md
+      - Gemma 4 31B: 30-model-cards/gemma-4-31b.md
+      - Gemma 4 26B-A4B: 30-model-cards/gemma-4-26b-a4b.md
+      - gpt-oss-120b: 30-model-cards/gpt-oss-120b.md
+      - Nemotron 3 Nano: 30-model-cards/nemotron-3-nano.md
+      - OLMo 3 32B: 30-model-cards/olmo-3-32b.md
+      - Phi-4: 30-model-cards/phi-4.md
+  - 训练深挖:
+    - 40-training/README.md
+    - 预训练配方: 40-training/pretraining-recipe.md
+    - 优化器与稳定性: 40-training/optimizer-stability.md
+    - 并行与基础设施: 40-training/parallelism-infra.md
+    - 后训练流水线: 40-training/post-training-pipeline.md
+  - 推理深挖:
+    - 50-inference/README.md
+    - 显存与 KV cache: 50-inference/memory-kv-cache.md
+    - MoE 服务化: 50-inference/moe-serving.md
+    - 量化与投机解码: 50-inference/quantization-speculative.md
+    - 逐模型部署配方: 50-inference/deployment-recipes.md
+  - 硬件与算子:
+    - 60-hardware-kernels/README.md
+    - 加速卡演进: 60-hardware-kernels/accelerators.md
+    - 互联与显存: 60-hardware-kernels/interconnect-memory.md
+    - 数值精度: 60-hardware-kernels/numerics-precision.md
+    - 算子与内核库: 60-hardware-kernels/kernels-software.md
+    - 国产加速卡: 60-hardware-kernels/domestic-accelerators.md

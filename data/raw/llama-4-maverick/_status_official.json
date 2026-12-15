@@ -1,0 +1,13 @@
+{
+  "repo": "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+  "slug": "llama-4-maverick",
+  "config.json": 401,
+  "README.md": 401,
+  "LICENSE": 401,
+  "generation_config.json": 401,
+  "tokenizer_config.json": 401,
+  "api": 200,
+  "safetensors_shards": 55,
+  "safetensors_gb": 803.2,
+  "files": 69
+}

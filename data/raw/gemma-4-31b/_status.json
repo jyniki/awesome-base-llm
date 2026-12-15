@@ -1,0 +1,15 @@
+{
+  "repo": "google/gemma-4-31b",
+  "slug": "gemma-4-31b",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 404,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 2,
+  "safetensors_gb": 62.5,
+  "files": 10,
+  "checked_at": "2026-09-16T12:53:26Z",
+  "last_modified": "2026-07-15T16:42:14.000Z"
+}

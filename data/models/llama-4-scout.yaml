@@ -1,0 +1,80 @@
+slug: llama-4-scout
+name: Llama 4 Scout
+vendor: Meta
+hf_repo: meta-llama/Llama-4-Scout-17B-16E-Instruct
+hf_url: https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct
+license: Llama 4 Community License
+license_url: https://www.llama.com/llama4/license/
+release_date: 2025-04-05
+model_type: llama4
+gated: true
+params:
+  total_b: 109
+  active_b: 17
+  embedding_b: 1.034
+  output_head_b: 1.034
+  tied_embeddings: false
+  vision_encoder_b: 0.8
+  mtp_b: null
+  source: official
+arch:
+  layers: 48
+  hidden_size: 5120
+  attention_heads: 40
+  kv_heads: 8
+  attention_type: "GQA + iRoPE"
+  attention_layout: "48 MoE layers; NoPE every 4th layer"
+  moe: true
+  routed_experts: 16
+  experts_per_token: 1
+  shared_experts: 1
+  moe_intermediate: 8192
+  dense_intermediate: 16384
+  vocab_size: 202048
+  context_native: 10485760
+  context_extended: null
+  rope: "500000.0 + llama3 rope_scaling factor 16 original 8192"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: "llama4_vision_model 34L hidden 1408"
+weights:
+  dtype: BF16
+  shards: 50
+  size_gb: 217.3
+  variants: ["BF16", "Int4 runtime"]
+inference:
+  transformers_min: "4.51.0"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 196608
+  kv_128k_gb: 25.7698
+  fixed_state_gb: null
+  min_gpus_h100_128k: 4
+  min_gpus_h200_128k: 2
+  weight_gb_native: 218.00
+  kv_formula: gqa
+training:
+  pretrain_tokens_t: 40
+  optimizer: null
+  train_precision: null
+  gpu_type: H100
+  gpu_hours_m: 5.0
+  context_stages: [262144, 10485760]
+  rl_algos: null
+  training_sources:
+    - https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md
+    - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+
+notes:
+  - "config 来自官方 meta-llama/Llama-4-Scout-17B-16E-Instruct 仓（gated，用户授权后下载，2026-09-17）；data/raw/llama-4-scout/config.mirror.unsloth.json 保留镜像版供对照。无 token 时 raw 仍 401，见 config_json_raw_fetch。"
+  - "10M 上下文字段是 text_config.max_position_embeddings=10485760。rope_scaling 只覆盖到 128K 量级；更长靠 iRoPE。"
+  - "dense_intermediate 字段存在但本仓 48 层全是 MoE，没有稠密 FFN 层。"
+  - "use_qk_norm=true，与 Maverick 的 false 不同。"
+  - "官方称预训练/后训练先按 256K，再扩到 10M。有效上下文未核实。"
+sources:
+  - https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct
+  - https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct/blob/main/config.json
+  - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+  - https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md

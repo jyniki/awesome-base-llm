@@ -1,0 +1,82 @@
+slug: gemma-4-31b
+name: Gemma 4 31B
+vendor: Google DeepMind
+hf_repo: google/gemma-4-31B
+hf_url: https://huggingface.co/google/gemma-4-31B
+license: Apache 2.0
+license_url: https://ai.google.dev/gemma/docs/gemma_4_license
+release_date: 2026-04-02
+model_type: gemma4
+gated: false
+params:
+  total_b: 30.7
+  active_b: 30.7
+  embedding_b: 1.409
+  output_head_b: 0
+  tied_embeddings: true
+  vision_encoder_b: 0.55
+  mtp_b: null
+  source: official
+arch:
+  layers: 60
+  hidden_size: 5376
+  attention_heads: 32
+  kv_heads: 16
+  attention_type: "local sliding + global GQA unified-KV"
+  attention_layout: "50 sliding_attention + 10 full_attention"
+  moe: false
+  routed_experts: null
+  experts_per_token: null
+  shared_experts: null
+  moe_intermediate: null
+  dense_intermediate: 21504
+  vocab_size: 262144
+  context_native: 262144
+  context_extended: null
+  rope: "global p-RoPE theta=1e6 partial_rotary_factor=0.25; local theta=1e4"
+  activation: gelu_pytorch_tanh
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: "gemma4_vision 27L hidden=1152 ~550M official"
+weights:
+  dtype: BF16
+  shards: 2
+  size_gb: 62.5
+  variants: ["BF16", "IT", "QAT-GGUF", "QAT-w4a16"]
+inference:
+  transformers_min: "5.5.0.dev0"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 88320
+  kv_128k_gb: 11.5763
+  fixed_state_gb: null
+  min_gpus_h100_128k: 2
+  min_gpus_h200_128k: 1
+  weight_gb_native: 61.40
+  kv_formula: gqa_sliding
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: TPUv6e
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources:
+    - https://arxiv.org/abs/2607.02770
+
+notes:
+  - "官方仓名 google/gemma-4-31B；非 gated，config 取自该仓，无需镜像"
+  - "仓库根目录 LICENSE 404，许可证以模型卡 license_link 为准"
+  - "embedding_b = 262144 × 5376（tie_word_embeddings=true）；vision_encoder_b 官方约 550M"
+  - "vllm/sglang 模型卡未写，记 null；提到 llama.cpp 处理聊天模板"
+  - "31B 无音频 audio_config=null"
+  - "HF createdAt 2026-03-12，发布日取官方博客 2026-04-02"
+sources:
+  - https://huggingface.co/google/gemma-4-31B
+  - https://huggingface.co/google/gemma-4-31B/blob/main/config.json
+  - https://ai.google.dev/gemma/docs/gemma_4_license
+  - https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/
+  - https://ai.google.dev/gemma/docs/core/model_card_4
+  - https://arxiv.org/abs/2607.02770

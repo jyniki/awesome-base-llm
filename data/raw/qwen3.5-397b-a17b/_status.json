@@ -1,0 +1,18 @@
+{
+  "repo": "Qwen/Qwen3.5-397B-A17B",
+  "slug": "qwen3.5-397b-a17b",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 94,
+  "safetensors_gb": 806.8,
+  "files": 107,
+  "mirrors": {},
+  "model.safetensors.index.json": 200,
+  "consolidated.safetensors.index.json": 404,
+  "checked_at": "2026-09-16T12:53:41Z",
+  "last_modified": "2026-04-24T05:51:23.000Z"
+}

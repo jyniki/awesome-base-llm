@@ -1,0 +1,81 @@
+slug: gemma-4-26b-a4b
+name: Gemma 4 26B-A4B
+vendor: Google DeepMind
+hf_repo: google/gemma-4-26B-A4B
+hf_url: https://huggingface.co/google/gemma-4-26B-A4B
+license: Apache 2.0
+license_url: https://ai.google.dev/gemma/docs/gemma_4_license
+release_date: 2026-04-02
+model_type: gemma4
+gated: false
+params:
+  total_b: 25.2
+  active_b: 3.8
+  embedding_b: 0.738
+  output_head_b: 0
+  tied_embeddings: true
+  vision_encoder_b: 0.55
+  mtp_b: null
+  source: official
+arch:
+  layers: 30
+  hidden_size: 2816
+  attention_heads: 16
+  kv_heads: 8
+  attention_type: "local sliding + global GQA unified-KV"
+  attention_layout: "25 sliding_attention + 5 full_attention"
+  moe: true
+  routed_experts: 128
+  experts_per_token: 8
+  shared_experts: 1
+  moe_intermediate: 704
+  dense_intermediate: 2112
+  vocab_size: 262144
+  context_native: 262144
+  context_extended: null
+  rope: "global p-RoPE theta=1e6 partial_rotary_factor=0.25; local theta=1e4"
+  activation: gelu_pytorch_tanh
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: "gemma4_vision 27L hidden=1152 ~550M official"
+weights:
+  dtype: BF16
+  shards: 2
+  size_gb: 51.6
+  variants: ["BF16", "IT", "QAT-GGUF"]
+inference:
+  transformers_min: "5.5.0.dev0"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 22080
+  kv_128k_gb: 2.8941
+  fixed_state_gb: null
+  min_gpus_h100_128k: 1
+  min_gpus_h200_128k: 1
+  weight_gb_native: 50.40
+  kv_formula: gqa_sliding
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: TPUv6e
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources:
+    - https://arxiv.org/abs/2607.02770
+
+notes:
+  - "官方仓名 google/gemma-4-26B-A4B；非 gated，无需镜像"
+  - "shared_experts 来自模型卡 1 shared；config 无该字段。dense_intermediate=intermediate_size=2112，是否即共享专家宽未核实"
+  - "embedding_b = 262144 × 2816；vision_encoder_b 官方约 550M"
+  - "vllm/sglang 模型卡未写，记 null"
+  - "根目录 LICENSE 404，许可证以 license_link 为准"
+sources:
+  - https://huggingface.co/google/gemma-4-26B-A4B
+  - https://huggingface.co/google/gemma-4-26B-A4B/blob/main/config.json
+  - https://ai.google.dev/gemma/docs/gemma_4_license
+  - https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/
+  - https://ai.google.dev/gemma/docs/core/model_card_4
+  - https://arxiv.org/abs/2607.02770

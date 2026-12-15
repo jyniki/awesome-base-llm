@@ -1,0 +1,80 @@
+slug: mistral-large-3
+name: Mistral Large 3
+vendor: Mistral
+hf_repo: mistralai/Mistral-Large-3-675B-Instruct-2512
+hf_url: https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512
+license: Apache 2.0
+license_url: https://www.apache.org/licenses/LICENSE-2.0
+release_date: 2025-12-02
+model_type: null
+gated: false
+params:
+  total_b: 675
+  active_b: 41
+  embedding_b: 0.940
+  output_head_b: 0.940
+  tied_embeddings: false
+  vision_encoder_b: 2.5
+  mtp_b: null
+  source: official
+arch:
+  layers: 61
+  hidden_size: 7168
+  attention_heads: 128
+  kv_heads: 128
+  attention_type: MLA
+  attention_layout: "61 MLA; first 3 dense FFN + 58 MoE"
+  moe: true
+  routed_experts: 128
+  experts_per_token: 4
+  shared_experts: 1
+  moe_intermediate: 4096
+  dense_intermediate: 16384
+  vocab_size: 131072
+  context_native: 294912
+  context_extended: 262144
+  rope: "theta 10000 + YaRN factor 36 original 8192"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: "48L hidden 1664; official 2.5B"
+weights:
+  dtype: FP8
+  shards: 272
+  size_gb: 681.5
+  variants: ["FP8", "BF16", "NVFP4", "Eagle"]
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: null
+  trust_remote_code: false
+  kv_bytes_per_token: 70272
+  kv_128k_gb: 9.2107
+  fixed_state_gb: null
+  min_gpus_h100_128k: 10
+  min_gpus_h200_128k: 6
+  weight_gb_native: 675.00
+  kv_formula: mla
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: H200
+  gpu_hours_m: null
+  context_stages: [8192, 294912]
+  rl_algos: null
+  training_sources:
+    - https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512
+    - https://mistral.ai/news/mistral-3/
+
+notes:
+  - "不 gated。无 Hugging Face config.json（404）；超参来自 params.json。无独立 LICENSE 文件（404），README 声明 Apache 2.0。"
+  - "官方未进 transformers。vLLM ≥ 1.12.0，config_format/load_format/tokenizer_mode=mistral。SGLang 本卡未写。"
+  - "模型卡写 256K 上下文；params.json max_position_embeddings=294912；vLLM 示例 262144。context_native 取 params.json，context_extended 记 vLLM 示例 262144。"
+  - "官方拆分 673B 语言 / 39B 激活 + 2.5B 视觉；对外 675B / 41B。"
+  - "embedding_b 估算 vocab×dim，未含输出头；params.json dim=7168，tied_embeddings=false。"
+  - "params.json 无 hidden_act / activation；vLLM 把 Mistral 的 activation 默认成 silu，Large 3 走 DeepseekV3ForCausalLM。记 silu。"
+sources:
+  - https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512
+  - https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512/blob/main/params.json
+  - https://mistral.ai/news/mistral-3/

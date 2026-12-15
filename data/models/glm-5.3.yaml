@@ -1,0 +1,86 @@
+slug: glm-5.3
+name: GLM-5.3
+vendor: Zhipu / Z.AI
+hf_repo: zai-org/GLM-5.3
+hf_url: https://huggingface.co/zai-org/GLM-5.3
+license: GLM-5.3 License
+license_url: https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE
+release_date: 2026-08-25
+model_type: glm_moe_dsa
+gated: false
+params:
+  total_b: 744
+  active_b: 40
+  embedding_b: 0.952
+  output_head_b: 0.952
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: 9.9
+  mtp_method: shape
+  source: official
+arch:
+  layers: 78
+  hidden_size: 6144
+  attention_heads: 64
+  kv_heads: 64
+  attention_type: "MLA + DSA"
+  attention_layout: "78 MLA-DSA; indexer 21 full + 57 shared; first 3 dense MLP"
+  moe: true
+  routed_experts: 256
+  experts_per_token: 8
+  shared_experts: 1
+  moe_intermediate: 2048
+  dense_intermediate: 12288
+  vocab_size: 154880
+  context_native: 1048576
+  context_extended: null
+  rope: "theta=8000000 rope_type=default rope_interleave=true"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: null
+weights:
+  dtype: FP8
+  shards: 141
+  size_gb: 755.6
+  variants: ["FP8", "BF16"]
+inference:
+  transformers_min: "5.15.0"
+  vllm: true
+  sglang: true
+  trust_remote_code: false
+  kv_bytes_per_token: 99840
+  kv_128k_gb: 13.0862
+  fixed_state_gb: null
+  min_gpus_h100_128k: 11
+  min_gpus_h200_128k: 6
+  weight_gb_native: 744.00
+  kv_formula: mla_dsa+indexer
+training:
+  pretrain_tokens_t: 28.5
+  optimizer: Muon
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [4096, 32768, 131072, 200000]
+  rl_algos: [GRPO]
+  training_sources:
+    - https://arxiv.org/abs/2602.15763
+    - https://github.com/zai-org/GLM-5
+
+notes:
+  - "选 GLM-5 系列最新开源旗舰权重 zai-org/GLM-5.3，而非 5.2；Flash 是另一基座 320B-A18B"
+  - "total_b/active_b 来自 GLM-5 GitHub 表 744B-A40B 与 GLM-5 论文；本模型卡只写与 5.2 同一基座"
+  - "embedding_b 估算 vocab×hidden，未含输出头；mtp_b≈9.9B 为估算，见 tools/estimate_mtp.py（shape）"
+  - "许可证是 GLM-5.3 License，不是 MIT；收入超 100 亿美元的 MaaS 须安全审查"
+  - "release_date 用 HF createdAt 2026-08-25；博客 2026-08-14"
+  - "transformers_min 取自 config.transformers_version；generation_config 写 5.12.0"
+  - "BF16 变体在 zai-org/GLM-5.3-BF16，282 分片 1506.7GB"
+sources:
+  - https://huggingface.co/zai-org/GLM-5.3
+  - https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json
+  - https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE
+  - https://github.com/zai-org/GLM-5
+  - https://z.ai/blog/glm-5.3
+  - https://arxiv.org/abs/2602.15763
+  - https://arxiv.org/abs/2603.12201

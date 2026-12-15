@@ -1,0 +1,78 @@
+slug: phi-4
+name: Phi-4
+vendor: Microsoft
+hf_repo: microsoft/phi-4
+hf_url: https://huggingface.co/microsoft/phi-4
+license: MIT
+license_url: https://huggingface.co/microsoft/phi-4/blob/main/LICENSE
+release_date: 2024-12-12
+model_type: phi3
+gated: false
+params:
+  total_b: 14
+  active_b: 14
+  embedding_b: 0.514
+  output_head_b: 0.514
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  source: official
+arch:
+  layers: 40
+  hidden_size: 5120
+  attention_heads: 40
+  kv_heads: 10
+  attention_type: GQA
+  attention_layout: "40 dense full-attention layers"
+  moe: false
+  routed_experts: null
+  experts_per_token: null
+  shared_experts: null
+  moe_intermediate: null
+  dense_intermediate: 17920
+  vocab_size: 100352
+  context_native: 16384
+  context_extended: null
+  rope: 250000
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: null
+weights:
+  dtype: BF16
+  shards: 6
+  size_gb: 29.3
+  variants: ["BF16"]
+inference:
+  transformers_min: "4.47.0"
+  vllm: null
+  sglang: null
+  trust_remote_code: false
+  kv_bytes_per_token: 204800
+  kv_128k_gb: 26.8435
+  fixed_state_gb: null
+  min_gpus_h100_128k: 1
+  min_gpus_h200_128k: 1
+  weight_gb_native: 28.00
+  kv_formula: gqa
+training:
+  pretrain_tokens_t: 9.8
+  optimizer: null
+  train_precision: null
+  gpu_type: H100
+  gpu_hours_m: 0.97
+  context_stages: [16384]
+  rl_algos: [DPO]
+  training_sources:
+    - https://huggingface.co/microsoft/phi-4
+    - https://arxiv.org/pdf/2412.08905
+
+notes:
+  - "model_type 仍是 phi3，architectures=Phi3ForCausalLM。"
+  - "估算合计约 14.66B，官方称 14B。vLLM/SGLang 本卡未写最低版本。"
+  - "官方训练约 9.8T token；公开网页截止约 2024-06。"
+  - "training.gpu_hours_m=0.97 估算自 HF 模型卡「1920 张 H100-80G × 21 天」：1920×21×24=967680 ≈ 0.97M GPU 小时。"
+sources:
+  - https://huggingface.co/microsoft/phi-4
+  - https://huggingface.co/microsoft/phi-4/blob/main/config.json
+  - https://arxiv.org/pdf/2412.08905

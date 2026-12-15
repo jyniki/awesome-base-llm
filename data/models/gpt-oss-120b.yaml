@@ -1,0 +1,85 @@
+slug: gpt-oss-120b
+name: gpt-oss-120b
+vendor: OpenAI
+hf_repo: openai/gpt-oss-120b
+hf_url: https://huggingface.co/openai/gpt-oss-120b
+license: Apache 2.0
+license_url: https://huggingface.co/openai/gpt-oss-120b/blob/main/LICENSE
+release_date: 2025-08-05
+model_type: gpt_oss
+gated: false
+params:
+  total_b: 116.83
+  active_b: 5.13
+  embedding_b: 0.579
+  output_head_b: 0.579
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  source: official
+arch:
+  layers: 36
+  hidden_size: 2880
+  attention_heads: 64
+  kv_heads: 8
+  attention_type: "GQA + sliding/full + attention sink"
+  attention_layout: "18 sliding_attention + 18 full_attention"
+  moe: true
+  routed_experts: 128
+  experts_per_token: 4
+  shared_experts: null
+  moe_intermediate: 2880
+  dense_intermediate: 2880
+  vocab_size: 201088
+  context_native: 131072
+  context_extended: null
+  rope: "YaRN factor=32 original=4096 theta=150000"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: null
+weights:
+  dtype: MXFP4
+  shards: 22
+  size_gb: 130.5
+  variants: ["MXFP4"]
+inference:
+  transformers_min: "4.55.0.dev0"
+  vllm: true
+  sglang: null
+  trust_remote_code: false
+  kv_bytes_per_token: 36900
+  kv_128k_gb: 4.8366
+  fixed_state_gb: null
+  min_gpus_h100_128k: 1
+  min_gpus_h200_128k: 1
+  weight_gb_native: 58.41
+  kv_formula: gqa_sliding
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: H100
+  gpu_hours_m: 2.1
+  context_stages: [4096, 131072]
+  rl_algos: null
+  training_sources:
+    - https://huggingface.co/openai/gpt-oss-120b
+    - https://arxiv.org/abs/2508.10925
+    - https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf
+
+notes:
+  - "官方 Table 1：总参 116.83B、激活 5.13B、MLP 114.71B、Attention 0.96B、Embed+Unembed 1.16B；README 常写 117B/5.1B。embedding_b 只计输入嵌入 0.579B，不含输出头。"
+  - "官方模型卡：NVIDIA H100，gpt-oss-120b 全流程 2.1M GPU 小时。预训练 token 只写 trillions，未给精确数。"
+  - "Unembedding 计入激活，Embedding 不计"
+  - "shared_experts 未公开/无"
+  - "shards/size_gb 含 original/；根目录 transformers 权重 15 片约 65.3GB。官方 checkpoint 口径 60.8GiB"
+  - "sglang 模型卡未写，记 null"
+  - "vLLM 模型卡示例为 0.10.1+gptoss，不代表当前最低"
+  - "attention sink 在论文/参考实现，不在 config 字段"
+sources:
+  - https://huggingface.co/openai/gpt-oss-120b
+  - https://huggingface.co/openai/gpt-oss-120b/blob/main/config.json
+  - https://arxiv.org/abs/2508.10925
+  - https://openai.com/index/introducing-gpt-oss/
+  - https://github.com/openai/gpt-oss

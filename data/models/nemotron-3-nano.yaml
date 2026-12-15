@@ -1,0 +1,81 @@
+slug: nemotron-3-nano
+name: Nemotron 3 Nano
+vendor: NVIDIA
+hf_repo: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+hf_url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+license: NVIDIA Nemotron Open Model License
+license_url: https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/
+release_date: 2025-12-15
+model_type: nemotron_h
+gated: false
+params:
+  total_b: 31.6
+  active_b: 3.2
+  embedding_b: 0.352
+  output_head_b: 0.352
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  source: official
+arch:
+  layers: 52
+  hidden_size: 2688
+  attention_heads: 32
+  kv_heads: 2
+  attention_type: "Mamba-2 + GQA + MoE"
+  attention_layout: "23 Mamba-2 + 23 MoE + 6 GQA; hybrid_override_pattern MEMEM*..."
+  moe: true
+  routed_experts: 128
+  experts_per_token: 6
+  shared_experts: 1
+  moe_intermediate: 1856
+  dense_intermediate: 1856
+  vocab_size: 131072
+  context_native: 262144
+  context_extended: 1048576
+  rope: 10000
+  activation: relu2
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: null
+weights:
+  dtype: BF16
+  shards: 13
+  size_gb: 63.2
+  variants: ["BF16", "Base BF16", "FP8"]
+inference:
+  transformers_min: "5.3.0"
+  vllm: true
+  sglang: true
+  trust_remote_code: true
+  kv_bytes_per_token: 6144
+  kv_128k_gb: 0.8053
+  fixed_state_gb: 0.0505
+  min_gpus_h100_128k: 1
+  min_gpus_h200_128k: 1
+  weight_gb_native: 63.20
+  kv_formula: mamba_gqa
+training:
+  pretrain_tokens_t: 25
+  optimizer: AdamW
+  train_precision: BF16
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: [8192, 1048576]
+  rl_algos: [GRPO]
+  training_sources:
+    - https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+    - https://docs.nvidia.com/nemotron/latest/nemotron/nano3/pretrain.html
+    - https://arxiv.org/abs/2512.20848
+
+notes:
+  - "params.total_b/active_b 取家族页 31.6B / 3.2B（含嵌入约 3.6B）。本卡写 30B / 3.5B，不一致，见模型卡。"
+  - "LICENSE 文件 404；许可名以 front matter license_name 为准。"
+  - "transformers ≥5.3.0 原生；config 仍有 auto_map。vLLM 示例带 --trust-remote-code。yaml trust_remote_code=true 表示启动脚本常用该旗标。"
+  - "专家按 relu2 两矩阵估算才能对上 31.6B；三矩阵 SwiGLU 会到 44B 专家，对不上。"
+  - "config 默认 256K，正文称可到 1M。"
+sources:
+  - https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+  - https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/blob/main/config.json
+  - https://research.nvidia.com/labs/nemotron/Nemotron-3/
+  - https://arxiv.org/abs/2512.20848

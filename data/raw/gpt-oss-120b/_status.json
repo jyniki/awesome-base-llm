@@ -1,0 +1,15 @@
+{
+  "repo": "openai/gpt-oss-120b",
+  "slug": "gpt-oss-120b",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 22,
+  "safetensors_gb": 130.5,
+  "files": 37,
+  "checked_at": "2026-09-16T12:53:40Z",
+  "last_modified": "2025-08-26T17:25:03.000Z"
+}

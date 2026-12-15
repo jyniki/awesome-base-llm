@@ -1,0 +1,80 @@
+slug: olmo-3-32b
+name: OLMo 3 32B
+vendor: Ai2
+hf_repo: allenai/Olmo-3-1125-32B
+hf_url: https://huggingface.co/allenai/Olmo-3-1125-32B
+license: Apache 2.0
+license_url: https://www.apache.org/licenses/LICENSE-2.0
+release_date: 2025-11-20
+model_type: olmo3
+gated: false
+params:
+  total_b: 32
+  active_b: 32
+  embedding_b: 0.513
+  output_head_b: 0.513
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  source: official
+arch:
+  layers: 64
+  hidden_size: 5120
+  attention_heads: 40
+  kv_heads: 8
+  attention_type: "GQA + sliding/full"
+  attention_layout: "48 sliding_attention + 16 full_attention"
+  moe: false
+  routed_experts: null
+  experts_per_token: null
+  shared_experts: null
+  moe_intermediate: null
+  dense_intermediate: 27648
+  vocab_size: 100278
+  context_native: 65536
+  context_extended: null
+  rope: "500000 + YaRN factor 8 original 8192"
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: null
+weights:
+  dtype: BF16
+  shards: 14
+  size_gb: 64.5
+  variants: ["BF16"]
+inference:
+  transformers_min: "4.57.0"
+  vllm: null
+  sglang: null
+  trust_remote_code: false
+  kv_bytes_per_token: 71680
+  kv_128k_gb: 9.3952
+  fixed_state_gb: null
+  min_gpus_h100_128k: 2
+  min_gpus_h200_128k: 1
+  weight_gb_native: 64.00
+  kv_formula: gqa_sliding
+training:
+  pretrain_tokens_t: 5.50
+  optimizer: null
+  train_precision: BF16
+  gpu_type: H100
+  gpu_hours_m: null
+  context_stages: [8192, 65536]
+  rl_algos: null
+  training_sources:
+    - https://huggingface.co/allenai/Olmo-3-1125-32B
+    - https://allenai.org/blog/olmo3
+    - https://huggingface.co/datasets/allenai/dolma3_mix-5.5T-1125
+
+notes:
+  - "本仓是 Base。Think/Instruct 是另仓。LICENSE 文件 404，README 声明 Apache 2.0。"
+  - "release_date 取 Ai2 公告日 2025-11-20。HF createdAt 2025-11-04 仅为仓库创建日。"
+  - "预训练 Dolma 3 Mix 约 5.50T；数据许可主体 ODC-By，不是 Apache。"
+  - "embedding_b 估算 vocab×hidden，未含输出头。"
+sources:
+  - https://huggingface.co/allenai/Olmo-3-1125-32B
+  - https://huggingface.co/allenai/Olmo-3-1125-32B/blob/main/config.json
+  - https://allenai.org/blog/olmo3
+  - https://huggingface.co/datasets/allenai/dolma3_mix-5.5T-1125

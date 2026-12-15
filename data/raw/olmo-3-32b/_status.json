@@ -1,0 +1,15 @@
+{
+  "repo": "allenai/Olmo-3-1125-32B",
+  "slug": "olmo-3-32b",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 404,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 14,
+  "safetensors_gb": 64.5,
+  "files": 25,
+  "checked_at": "2026-09-16T12:53:21Z",
+  "last_modified": "2025-12-03T00:26:04.000Z"
+}

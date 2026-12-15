@@ -1,0 +1,13 @@
+{
+  "repo": "unsloth/Llama-4-Maverick-17B-128E-Instruct",
+  "slug": "llama-4-maverick-unsloth",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 55,
+  "safetensors_gb": 803.2,
+  "files": 70
+}

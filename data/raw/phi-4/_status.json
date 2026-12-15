@@ -1,0 +1,15 @@
+{
+  "repo": "microsoft/phi-4",
+  "slug": "phi-4",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 6,
+  "safetensors_gb": 29.3,
+  "files": 21,
+  "checked_at": "2026-09-16T12:53:31Z",
+  "last_modified": "2026-07-14T14:22:25.000Z"
+}

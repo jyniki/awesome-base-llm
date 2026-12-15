@@ -1,0 +1,18 @@
+{
+  "repo": "tencent/Hy4-preview",
+  "slug": "hy4-preview",
+  "config.json": 200,
+  "README.md": 200,
+  "LICENSE": 200,
+  "generation_config.json": 200,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 131,
+  "safetensors_gb": 1560.0,
+  "files": 170,
+  "mirrors": {},
+  "model.safetensors.index.json": 200,
+  "consolidated.safetensors.index.json": 404,
+  "checked_at": "2026-09-16T12:53:44Z",
+  "last_modified": "2026-08-28T14:58:32.000Z"
+}

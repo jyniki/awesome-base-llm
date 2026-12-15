@@ -1,0 +1,13 @@
+{
+  "repo": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+  "slug": "llama-4-scout",
+  "config.json": 401,
+  "README.md": 401,
+  "LICENSE": 401,
+  "generation_config.json": 401,
+  "tokenizer_config.json": 401,
+  "api": 200,
+  "safetensors_shards": 50,
+  "safetensors_gb": 217.3,
+  "files": 64
+}

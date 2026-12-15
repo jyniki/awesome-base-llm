@@ -1,0 +1,72 @@
+# data/models/<slug>.yaml 每模型一条，字段与 docs/30-model-cards/<slug>.md 一致。
+# 拿不到写 null 并在 notes 说明「未公开」或「未核实」。数字用纯数值（单位见字段名）。
+slug: deepseek-v4-pro            # 与文档文件名一致
+name: DeepSeek-V4-Pro
+vendor: DeepSeek
+hf_repo: deepseek-ai/DeepSeek-V4-Pro
+hf_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+license: MIT
+license_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/LICENSE
+release_date: 2026-04-24
+model_type: deepseek_v4          # config.json model_type
+gated: false
+params:
+  total_b: 1600                  # 十亿
+  active_b: 49
+  embedding_b: null              # 输入嵌入 vocab × hidden，不含输出头
+  output_head_b: null            # 输出头；tie_word_embeddings=true 时为 0，否则 vocab × hidden
+  tied_embeddings: false         # 是否与输入嵌入共享；config 的 tie_word_embeddings / tied_embeddings
+  vision_encoder_b: null
+  mtp_b: null                    # 可为 estimate_mtp.py 估算值，方法见 params.mtp_method；未写 method 时来源看模型卡
+  # mtp_method: shape            # 可选：config_zero | shape | shape_no_tensor | index_shard | official
+  source: official               # official | estimated
+arch:
+  layers: null
+  hidden_size: null
+  attention_heads: null
+  kv_heads: null
+  attention_type: "CSA + HCA"    # MLA / GQA / KDA / DSA / Gated DeltaNet ...
+  attention_layout: null         # 如 "69 KDA + 24 Gated MLA"
+  moe: true
+  routed_experts: null
+  experts_per_token: null
+  shared_experts: null
+  moe_intermediate: null
+  dense_intermediate: null
+  vocab_size: null
+  context_native: 1048576
+  context_extended: null
+  rope: null
+  activation: null
+  norm: null
+  mtp_layers: null
+  vision_encoder: null
+weights:
+  dtype: "FP4 + FP8 mixed"
+  shards: null
+  size_gb: null
+  variants: ["BF16", "FP8"]
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: true
+  trust_remote_code: null
+  kv_bytes_per_token: 15978      # BF16 KV，batch=1；由 tools/estimate.py --write-yaml 写回
+  kv_bytes_per_token_lower: null # 仅 MiniMax：引擎只缓存 MSA 命中块时的下界
+  kv_128k_gb: 2.0943             # 128K=131072 token
+  fixed_state_gb: null           # 线性/KDA/Mamba 固定状态，不随序列增长
+  min_gpus_h100_128k: 13         # ceil((权重GB+128K KV GB)/(80×0.9))，估算，不含激活与通信
+  min_gpus_h200_128k: 7          # H200=141GB
+  weight_gb_native: 880.0        # 总参(B)×每参字节，按 weights.dtype
+  kv_formula: csa_hca+indexer    # estimate.py 公式名：gqa / gqa_sliding / mla / csa_hca+indexer / ...
+training:
+  pretrain_tokens_t: 14.8        # 万亿 token，未知 null
+  optimizer: AdamW               # 或 Muon / MuonClip，未知 null
+  train_precision: FP8           # BF16 / FP8 / 混合，未知 null
+  gpu_type: H800                 # 未知 null
+  gpu_hours_m: 2.788             # 百万 GPU 小时，未知 null
+  context_stages: [4096, 32768, 131072]   # 上下文扩展阶段，未知 null
+  rl_algos: [GRPO]               # 后训练用到的 RL 算法，未知 null
+  training_sources: []           # 上述数字的来源 URL 列表
+notes: []
+sources: []

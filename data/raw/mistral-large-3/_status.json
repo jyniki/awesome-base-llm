@@ -1,0 +1,19 @@
+{
+  "repo": "mistralai/Mistral-Large-3-675B-Instruct-2512",
+  "slug": "mistral-large-3",
+  "config.json": 404,
+  "README.md": 200,
+  "LICENSE": 404,
+  "generation_config.json": 404,
+  "tokenizer_config.json": 200,
+  "api": 200,
+  "safetensors_shards": 272,
+  "safetensors_gb": 681.5,
+  "files": 283,
+  "params.json": 200,
+  "tekken.json": 200,
+  "consolidated.safetensors.index.json": 200,
+  "params.json.bak": 0,
+  "checked_at": "2026-09-16T12:53:35Z",
+  "last_modified": "2026-07-15T12:22:43.000Z"
+}
