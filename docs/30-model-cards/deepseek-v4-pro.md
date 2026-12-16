@@ -19,20 +19,21 @@ DeepSeek-V4-Pro 是 61 层的混合专家语言模型。总参数为 1.6T，每�
 flowchart TB
     IN["输入 token"] --> EMB["词嵌入"]
     EMB --> HC["mHC 展开为 4 条残差流"]
-    HC --> HASH["第 0 到 2 层 Hash-MoE"]
-    subgraph ATTN["注意力混排"]
-        HCA0["第 0-1 层 HCA"]
-        MIX["第 2-60 层 CSA 与 HCA 交错"]
-    end
-    HASH --> HCA0 --> MIX
+    HC --> BOOT["第 0–1 层 HCA + Hash-MoE"]
+    BOOT --> FIRST["第 2 层 CSA + Hash-MoE"]
+    FIRST --> MIX["第 3–60 层 HCA 与 CSA 交替 + Top-k MoE"]
     MIX --> NORM["mHC 收束加 RMSNorm"]
     NORM --> HEAD["输出头"]
     MIX --> MTP["MTP 层 滑动窗口注意力加 MoE"]
 ```
 
-61 层主干全部是 MoE，没有稠密 FFN。前 3 层是哈希路由专家（Hash-MoE，白话：用 token id 查表决定叫谁，门控仍打分）。其余层是标准 top-k MoE。
+`compress_ratios` 有 62 项。按 `num_hidden_layers=61` 划分主干与多 token 预测（MTP）层，层号从 0 开始。
 
-注意力由 `compress_ratios` 逐层决定：`128` 为重度压缩注意力（Heavily Compressed Attention，HCA，白话：每 128 个字先捏成一条摘要再做稠密注意）；`4` 为压缩稀疏注意力（Compressed Sparse Attention，CSA，白话：先约 4 倍压缩，再用索引器挑 top-k）；末项 `0` 给 MTP，是滑动窗口注意力。本仓 61 层主干是 2 层 HCA 起手，随后 CSA/HCA 交错，合计 30 层 CSA + 31 层 HCA。每层另有窗口 128 的近端分支。1 层多 token 预测（Multi-Token Prediction，MTP，白话：一次试猜后面几个字）接在主干之后。无视觉编码器。
+- 第 0、1 层取 `128`，采用重度压缩注意力（HCA），对压缩后的历史做稠密注意力计算。
+- 第 2–60 层共 59 层，按 `4`、`128` 交替。取 `4` 的 30 层采用压缩稀疏注意力（CSA），用索引器筛选压缩后的历史。另有 29 层 HCA。
+- 最后一项 `0` 对应一层 MTP，只看近端窗口，单独计数。
+
+主干合计 **30 层 CSA 和 31 层 HCA**。这 31 层已包含最初的两层。每层都保留 128 个 token 的近端窗口。专家路由有另一条分界线，前三层使用 Hash-MoE，后续主干层使用 top-k 路由。第 2 层同时采用 CSA 和哈希路由。
 
 ## 关键超参（引 config.json 字段名）
 
@@ -112,7 +113,7 @@ flowchart TB
 
 ## 来源
 
-- [config.json](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/config.json)
+- [官方 config.json，修订 b5968e91](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/b5968e9190ef611bbf34a7229255be88a0e937c1/config.json)，2026-12-16 核对 `num_hidden_layers`、`num_nextn_predict_layers`、`compress_ratios` 与 `num_hash_layers`。
 - [模型卡 README](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)
 - [LICENSE](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/LICENSE)
 - [技术报告 arXiv:2606.19348](https://arxiv.org/abs/2606.19348)

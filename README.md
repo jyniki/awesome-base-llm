@@ -8,7 +8,9 @@
 
 [40 训练深挖](docs/40-training/README.md) 和 [50 推理深挖](docs/50-inference/README.md) 再回答：怎么训出来的、怎么跑得起来。[60 硬件与算子](docs/60-hardware-kernels/README.md) 再回答：跑在什么卡上、靠什么算子。
 
-截稿：2026-09。写作规范见 [STYLE.md](STYLE.md)。
+综述整理于 2026 年 9 月。后续核查的配置以各模型卡标注的来源和修订版本为准。写作规范见 [STYLE.md](STYLE.md)。
+
+想把模型参数用于多轮任务的容量估算，可从 [Agent 系统原理与面试实践](https://github.com/jyniki/agent-interview-kb) 继续阅读上下文管理、KV 缓存和推理调度，并用配套代码复算。
 
 ## 阅读顺序
 

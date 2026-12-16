@@ -19,16 +19,17 @@ DeepSeek-V4-Flash 与 Pro 采用相同的 CSA 和 HCA 混合注意力。Flash �
 flowchart TB
     IN["输入 token"] --> EMB["词嵌入"]
     EMB --> HC["mHC 展开为 4 条残差流"]
-    HC --> BOOT["第 0-1 层 滑动窗口注意力加 Hash-MoE"]
-    BOOT --> MIX["第 2-42 层 CSA 与 HCA 交错加 MoE"]
+    HC --> BOOT["第 0–1 层 滑动窗口注意力 + Hash-MoE"]
+    BOOT --> FIRST["第 2 层 CSA + Hash-MoE"]
+    FIRST --> MIX["第 3–42 层 HCA 与 CSA 交替 + Top-k MoE"]
     MIX --> NORM["mHC 收束加 RMSNorm"]
     NORM --> HEAD["输出头"]
     MIX --> MTP["MTP 层 滑动窗口注意力加 MoE"]
 ```
 
-43 层主干全部 MoE。前 3 层 Hash-MoE，其余标准 top-k。
+`compress_ratios` 有 44 项。按 `num_hidden_layers=43` 取前 43 项统计主干，层号从 0 开始。第 0、1 层取 `0`，只看近端窗口。第 2–42 层取 `4`、`128` 交替，分别对应 21 层压缩稀疏注意力（CSA）和 20 层重度压缩注意力（HCA）。末项 `0` 属于单独的多 token 预测（MTP）层。
 
-`compress_ratios` 长度 44（43 层 + 1 个 MTP 槽）：前两层 `0` 为滑动窗口全注意（无长程压缩支路），随后 `4`/`128` 交错，MTP 槽再 `0`。合计主干 2 层滑动窗口 + 21 层 CSA + 20 层 HCA。这与 Pro「2 层 HCA 起手」不同：Flash 把引导层改成只看近端窗口。每层仍有 `sliding_window=128` 近端分支。1 层 MTP。无视觉编码器。
+主干合计 **2 层纯滑动窗口、21 层 CSA 和 20 层 HCA**。所有层都保留 128 个 token 的近端窗口。前 3 层采用 Hash-MoE，因此第 2 层已使用 CSA，仍由哈希决定专家。后续主干层改用 top-k 路由。
 
 ## 关键超参（引 config.json 字段名）
 
@@ -109,7 +110,7 @@ flowchart TB
 
 ## 来源
 
-- [config.json](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json)
+- [官方 config.json，修订 60d8d707](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/config.json)，2026-12-16 核对 `num_hidden_layers`、`num_nextn_predict_layers`、`compress_ratios` 与 `num_hash_layers`。
 - [模型卡 README](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash)
 - [LICENSE](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/LICENSE)
 - [技术报告 arXiv:2606.19348](https://arxiv.org/abs/2606.19348)

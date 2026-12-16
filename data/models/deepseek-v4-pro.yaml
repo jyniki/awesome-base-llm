@@ -24,7 +24,7 @@ arch:
   attention_heads: 128
   kv_heads: 1
   attention_type: "CSA + HCA"
-  attention_layout: "2 HCA bootstrap + 30 CSA / 31 HCA interleave; MTP sliding"
+  attention_layout: "2 HCA bootstrap + 30 CSA / 29 HCA interleave; MTP sliding"
   moe: true
   routed_experts: 384
   experts_per_token: 6

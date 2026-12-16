@@ -47,6 +47,19 @@ def snapshot_values(raw: dict) -> dict:
     return values
 
 
+def v4_layout(config: dict) -> str:
+    """引导层、交错层、MTP 分段统计，避免把引导层重复计入交错段。"""
+    ratios = config['compress_ratios']
+    layers = config['num_hidden_layers']
+    if len(ratios) != layers + config['num_nextn_predict_layers'] or ratios[layers:] != [0]:
+        raise ValueError('主干或 MTP 槽数发生变化')
+    bootstrap = {(128, 128): 'HCA', (0, 0): 'sliding'}.get(tuple(ratios[:2]))
+    body = ratios[2:layers]
+    if not bootstrap or not body or any(v != (4, 128)[i % 2] for i, v in enumerate(body)):
+        raise ValueError('引导层或交错顺序发生变化')
+    return f'2 {bootstrap} bootstrap + {body.count(4)} CSA / {body.count(128)} HCA interleave; MTP sliding'
+
+
 def check_card(root: Path, model: dict, errors: list[str]) -> None:
     slug = model['slug']
     raw = root / 'data/raw' / slug
@@ -70,7 +83,16 @@ def check_card(root: Path, model: dict, errors: list[str]) -> None:
         errors.append(f'{slug} 缺少配置快照')
     else:
         arch = model['arch']
-        values = snapshot_values(json.loads(config.read_text(encoding='utf-8')))
+        snapshot = json.loads(config.read_text(encoding='utf-8'))
+        values = snapshot_values(snapshot)
+        if model['model_type'] == 'deepseek_v4':
+            try:
+                layout = v4_layout(snapshot)
+            except (KeyError, TypeError, ValueError) as exc:
+                errors.append(f'{slug} 请复核注意力配置快照，{exc}')
+            else:
+                if layout != arch.get('attention_layout'):
+                    errors.append(f'{slug} 按配置快照计算的 attention_layout 应为 {layout}')
         for field, value in values.items():
             if value is None and (field in FIELDS or arch['moe']):
                 errors.append(f'{slug} 快照未识别 {field}，请检查厂商字段映射')
