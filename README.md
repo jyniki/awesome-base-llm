@@ -1,12 +1,12 @@
 # 开源基础模型演进路线
 
-面向工程团队的开源 LLM 调研文档集。回答三个问题：
+这份资料面向需要比较模型架构、训练方法和部署成本的工程团队。可以按手头的问题直接查阅：
 
-- 开源模型这几年**技术上**走过哪几条路？
-- **每家厂商**各自怎么走的？
-- 我们**选哪个、怎么用**？
-
-[40 训练深挖](docs/40-training/README.md) 和 [50 推理深挖](docs/50-inference/README.md) 再回答：怎么训出来的、怎么跑得起来。[60 硬件与算子](docs/60-hardware-kernels/README.md) 再回答：跑在什么卡上、靠什么算子。
+| 问题 | 阅读入口 |
+|---|---|
+| 哪些模型符合部署条件？ | 先按[选型指南](docs/00-overview/selection-guide.md)筛选，再用[模型卡](docs/30-model-cards/README.md)核对具体变体、配置和许可 |
+| 同样的上下文长度，显存为什么不同？ | 对照[注意力结构](docs/10-routes/attention-long-context.md)和[显存与 KV 缓存](docs/50-inference/memory-kv-cache.md)，分开看权重、逐位置缓存和固定状态 |
+| 不同代际的变化影响了什么？ | 先看[时间线](docs/00-overview/timeline.md)和[趋势](docs/00-overview/trends.md)，比较分数前确认[评测口径](docs/00-overview/benchmark-evolution.md) |
 
 综述整理于 2026 年 9 月。后续核查的配置以各模型卡标注的来源和修订版本为准。写作规范见 [STYLE.md](STYLE.md)。
 
@@ -41,8 +41,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt && .venv
 | 文档 | 内容 |
 | --- | --- |
 | [开源模型时间线](docs/00-overview/timeline.md) | 2023–2026 主要开源模型发布总图 |
-| [趋势线](docs/00-overview/trends.md) | 用 18 卡一手数据看稀疏度、全注意占比、KV 与许可证 |
-| [评测口径演进](docs/00-overview/benchmark-evolution.md) | 尺子换代：MMLU → SWE-bench → OSWorld / HLE |
+| [趋势线](docs/00-overview/trends.md) | 对照 18 份模型卡，比较稀疏度、全注意占比、KV 与许可证 |
+| [评测口径演进](docs/00-overview/benchmark-evolution.md) | 评测任务与指标的变化：MMLU → SWE-bench → OSWorld / HLE |
 | [谱系对照表](docs/00-overview/comparison.md) | 参数 / 激活 / 上下文 / 许可证 / 架构特点 |
 | [选型指南](docs/00-overview/selection-guide.md) | 按任务和部署条件挑模型 |
 
@@ -75,7 +75,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt && .venv
 
 ### 30 模型架构
 
-从 Hugging Face 一手资料拆模块与超参，合并表见 [data/models.yaml](data/models.yaml)。入口：[30 模型架构](docs/30-model-cards/README.md)。
+[模型卡索引](docs/30-model-cards/README.md)列出各模型的架构和超参数。单模型数据保存在 [data/models/](data/models/)，[data/models.yaml](data/models.yaml) 由脚本合并生成。
 
 | 中国 | 海外 |
 | --- | --- |
@@ -112,7 +112,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt && .venv
 | [显存与 KV cache](docs/50-inference/memory-kv-cache.md) | 按注意力类型套公式，读 18 行估算表 |
 | [MoE 服务化](docs/50-inference/moe-serving.md) | EP、PD 分离、all-to-all、Day 6 公开数字 |
 | [量化与投机解码](docs/50-inference/quantization-speculative.md) | FP8/FP4/MXFP4/GGUF，MTP / EAGLE-3 / DFlash |
-| [逐模型部署配方](docs/50-inference/deployment-recipes.md) | 按 yaml 顺序抄硬件、引擎、旗标、量化仓 |
+| [逐模型部署配方](docs/50-inference/deployment-recipes.md) | 按模型查硬件、引擎、启动参数和量化版本 |
 
 ### 60 硬件与算子
 
@@ -139,7 +139,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt && .venv
 | [`tools/estimate_mtp.py`](tools/estimate_mtp.py) | 读 config 与 safetensors 索引，估算 MTP 层参数量 |
 | [`tools/recheck.py`](tools/recheck.py) | 对照 HF `lastModified` 与 `data/raw/<slug>/_status.json`，列出上次抓取后有更新的仓库 |
 
-更新单模型 YAML 后，运行 `.venv/bin/python tools/build_models_yaml.py`，对照 `--markdown-table` 输出刷新主表，再用 `.venv/bin/python tools/check_models.py` 验收。检查脚本只读本地文件。若厂商改变了配置字段，先核对原始配置和模型卡，再更新脚本中的字段映射。
+更新单模型 YAML 后，在仓库根目录运行 `.venv/bin/python tools/build_models_yaml.py --markdown-table`，它会重建汇总文件并打印模型卡索引表。对照输出更新[索引](docs/30-model-cards/README.md)；若显存估算变化，再用 `.venv/bin/python tools/estimate.py --format md` 复核[显存表](docs/50-inference/memory-kv-cache.md)。
+
+```bash
+.venv/bin/python tools/check_models.py
+.venv/bin/python -m mkdocs build --strict
+```
+
+第一条命令离线核对数据与文档，第二条构建站点。若上游配置字段变化，先核对原始配置和模型卡，再调整字段映射。
 
 ### 参考
 
