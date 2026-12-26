@@ -2,11 +2,13 @@
 
 本层按模型拆架构（模块、超参、参数量、权重、推理依赖），数据来自 Hugging Face 一手 config；横向的架构演进路线见 [架构路线](../10-routes/architecture.md)。
 
-原始配置来自各仓库的 `config.json`，Mistral Large 3 使用 `params.json`。仓库内的 `api.json` 记录采集时的版本和模型卡元数据。
+原始配置来自各仓库的 `config.json`，Mistral Large 3 和 Large 4 使用 `params.json`。仓库内的 `api.json` 记录采集时的版本和模型卡元数据。
 
 `data/models.yaml` 由 `python3 tools/build_models_yaml.py` 从 `data/models/*.yaml` 按厂商、slug 排序生成。选型脚本、对照表、单卡核对都读这一份，不要手改合并文件。下表由同一脚本 `--markdown-table` 产出，与 yaml 一致。
 
 ## 核对范围
+
+2026-12-26 新增六个变体。日期区分发布公告与官方仓库的权重提交，不能用仓库创建时间代替。各卡列出配置、权重和许可来源；新结构的推理差异见[技术趋势](../00-overview/trends.md)。
 
 2026 年 12 月 14 日核对了 18 个官方仓库的公开元数据。本地配置逐字节计算出的 Git blob 对象 ID 与官方仓库文件树中的 ID 全部一致。两份 Llama 4 配置的匿名下载返回 401，Muse Glimmer 此次请求返回 403。这三项通过公开的对象 ID 核对。配置一致不能代表同仓库其他文件没有更新。发布日期依据厂商资料，许可证名称需结合专用名称或许可原文确认。
 
@@ -24,6 +26,7 @@
 | OLMo 3 32B | Ai2 | 64 | 5120 | GQA + sliding/full | 稠密 | 32B → 32B | 65,536 | BF16 | 14 · 64.5 GB | Apache 2.0 | 否 | [OLMo 3 32B](./olmo-3-32b.md) |
 | DeepSeek-V4-Flash | DeepSeek | 43 | 4096 | CSA + HCA | 256 → 6 | 284B → 13B | 1M | FP4 experts + FP8 mixed | 46 · 159.6 GB | MIT | 否 | [DeepSeek-V4-Flash](./deepseek-v4-flash.md) |
 | DeepSeek-V4-Pro | DeepSeek | 61 | 7168 | CSA + HCA | 384 → 6 | 1.6T → 49B | 1M | FP4 experts + FP8 mixed | 64 · 864.7 GB | MIT | 否 | [DeepSeek-V4-Pro](./deepseek-v4-pro.md) |
+| DeepSeek-V4.1-Flash-1214 | DeepSeek | 40 | 5120 | CSA2 + SWA | 384 → 6 | 552B → 16B | 1M | FP4 experts + FP8 mixed | 48 · 510.3 GB | MIT | 否 | [DeepSeek-V4.1-Flash-1214](./deepseek-v4.1-flash-1214.md) |
 | Gemma 4 26B-A4B | Google DeepMind | 30 | 2816 | local sliding + global GQA unified-KV | 128 → 8 | 25.2B → 3.8B | 262,144 | BF16 | 2 · 51.6 GB | Apache 2.0 | 否 | [Gemma 4 26B-A4B](./gemma-4-26b-a4b.md) |
 | Gemma 4 31B | Google DeepMind | 60 | 5376 | local sliding + global GQA unified-KV | 稠密 | 30.7B → 30.7B | 262,144 | BF16 | 2 · 62.5 GB | Apache 2.0 | 否 | [Gemma 4 31B](./gemma-4-31b.md) |
 | Llama 4 Maverick | Meta | 48 | 5120 | GQA + iRoPE | 128 → 1 | 400B → 17B | 1M | BF16 | 55 · 803.2 GB | Llama 4 Community License | 是 | [Llama 4 Maverick](./llama-4-maverick.md) |
@@ -31,14 +34,19 @@
 | Muse Glimmer 30B | Meta | 52 | 6656 | GQA + sliding/full + gated attention | 稠密 | 29.6B → 29.6B | 131,072 | BF16 | 2 · 59.6 GB | Apache 2.0 | 否 | [Muse Glimmer 30B](./muse-glimmer-30b.md) |
 | Phi-4 | Microsoft | 40 | 5120 | GQA | 稠密 | 14B → 14B | 16,384 | BF16 | 6 · 29.3 GB | MIT | 否 | [Phi-4](./phi-4.md) |
 | MiniMax-M3 | MiniMax | 60 | 6144 | GQA + MSA | 128 → 4 | 428B → 23B | 1M | BF16 | 59 · 854.2 GB | MiniMax Community License | 否 | [MiniMax-M3](./minimax-m3.md) |
+| MiniMax-M3.1-Flash | MiniMax | 60 | 6144 | GQA + MSA | 128 → 4 | 428B → 23B | 1M | NVFP4 experts + MXFP8 | 49 · 252.4 GB | MiniMax Community License | 否 | [MiniMax-M3.1-Flash](./minimax-m3.1-flash.md) |
 | Mistral Large 3 | Mistral | 61 | 7168 | MLA | 128 → 4 | 675B → 41B | 294,912 | FP8 | 272 · 681.5 GB | Apache 2.0 | 否 | [Mistral Large 3](./mistral-large-3.md) |
+| Mistral-Large-4 (NVFP4) | Mistral | 72 | 6144 | MLA + DSA + KV sharing | 128 → 4 | 1T → 52B | 1M | NVFP4 experts + FP8 | 32 · 610.0 GB | Mistral Ecosystem Open-Weight License | 否 | [Mistral-Large-4 (NVFP4)](./mistral-large-4.md) |
 | Kimi-K3 | Moonshot | 93 | 7168 | KDA + Gated MLA | 896 → 16 | 2.8T → 104B | 1M | MXFP4 weights / MXFP8 activations | 96 · 1560.9 GB | Kimi K3 License | 否 | [Kimi-K3](./kimi-k3.md) |
+| Kimi-K3.1-Pro | Moonshot | 93 | 7168 | KDA + Gated DSA | 896 → 16 | 2.8T → 104B | 1M | MXFP4 weights / MXFP8 activations | 96 · 1561.3 GB | Kimi K3.1-Pro License | 否 | [Kimi-K3.1-Pro](./kimi-k3.1-pro.md) |
 | Nemotron 3 Nano | NVIDIA | 52 | 2688 | Mamba-2 + GQA + MoE | 128 → 6 | 31.6B → 3.2B | 262,144 | BF16 | 13 · 63.2 GB | NVIDIA Nemotron Open Model License | 否 | [Nemotron 3 Nano](./nemotron-3-nano.md) |
 | gpt-oss-120b | OpenAI | 36 | 2880 | GQA + sliding/full + attention sink | 128 → 4 | 116.83B → 5.13B | 131,072 | MXFP4 | 22 · 130.5 GB | Apache 2.0 | 否 | [gpt-oss-120b](./gpt-oss-120b.md) |
 | Qwen3.5-397B-A17B | Qwen | 60 | 4096 | Gated DeltaNet + Gated Attention GQA | 512 → 10 | 397B → 17B | 262,144 | BF16 | 94 · 806.8 GB | Apache 2.0 | 否 | [Qwen3.5-397B-A17B](./qwen3.5-397b-a17b.md) |
 | Qwen3.8-2.4T-A95B | Qwen | 92 | 8192 | Gated DeltaNet + Gated Attention GQA | 512 → 10 | 2.4T → 95B | 262,144 | BF16 | 213 · 4892.4 GB | Qwen3.8-Max License | 否 | [Qwen3.8-2.4T-A95B](./qwen3.8-2.4t-a95b.md) |
+| Qwen4-35B-A3B | Qwen | 40 | 2048 | Gated DeltaNet + QSA | 256 → 8 | 35B → 3B | 1M | BF16 | 33 · 113.6 GB | Apache 2.0 | 否 | [Qwen4-35B-A3B](./qwen4-35b-a3b.md) |
 | Hy4-preview | Tencent Hunyuan | 78 | 6144 | Gated DSA | 256 → 8 | 770B → 49B | 1M | BF16 | 131 · 1560.0 GB | Apache-2.0 | 否 | [Hy4-preview](./hy4-preview.md) |
 | GLM-5.3 | Zhipu / Z.AI | 78 | 6144 | MLA + DSA | 256 → 8 | 744B → 40B | 1M | FP8 | 141 · 755.6 GB | GLM-5.3 License | 否 | [GLM-5.3](./glm-5.3.md) |
+| GLM-5.4 | Zhipu / Z.AI | 78 | 6144 | Loop + Indexed MLA | 256 → 8 | 744B → 40B | 1M | MXFP8 | 282 · 780.2 GB | GLM-5.4 License | 否 | [GLM-5.4](./glm-5.4.md) |
 
 总参 → 激活取官方骨干口径（Nemotron 取家族页 31.6B / 3.2B，本卡另写 30B / 3.5B）。上下文（原生）取 `max_position_embeddings`。Muse 卡面写 131,072+。Mistral 卡面写 256K，本列是 `params.json` 的 294,912。
 

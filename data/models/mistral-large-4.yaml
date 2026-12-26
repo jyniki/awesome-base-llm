@@ -1,0 +1,78 @@
+slug: mistral-large-4
+name: Mistral-Large-4 (NVFP4)
+vendor: Mistral
+hf_repo: mistralai/Mistral-Large-4-1T-A52B-NVFP4
+hf_url: https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4
+license: Mistral Ecosystem Open-Weight License
+license_url: https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4/blob/b8897f6fc5e86fadd6ebd0bddf08fe99591790db/LICENSE
+release_date: '2026-10-29'
+model_type: null
+gated: false
+params:
+  total_b: 1000
+  active_b: 52
+  embedding_b: 1.258
+  output_head_b: 1.258
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  mtp_method: null
+  source: official
+arch:
+  layers: 72
+  hidden_size: 6144
+  attention_heads: 64
+  kv_heads: 64
+  vocab_size: 204800
+  context_native: 1048576
+  routed_experts: 128
+  experts_per_token: 4
+  attention_type: MLA + DSA + KV sharing
+  attention_layout: 72 layers, 63 KV sources; 1 dense FFN + 71 MoE
+  moe: true
+  shared_experts: 1
+  moe_intermediate: 6144
+  dense_intermediate: 24576
+  context_extended: null
+  rope: theta 10000; rope,rope,rope,nope; YaRN ×2048
+  activation: null
+  norm: null
+  mtp_layers: 3
+  vision_encoder: 30-layer ViT
+weights:
+  dtype: NVFP4 experts + FP8
+  shards: 32
+  size_gb: 610.0
+  estimate_basis: shards
+  variants:
+  - NVFP4 experts + FP8
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: true
+  trust_remote_code: null
+  kv_bytes_per_token: 78208
+  kv_128k_gb: 10.2509
+  fixed_state_gb: null
+  min_gpus_h100_128k: 9
+  min_gpus_h200_128k: 5
+  weight_gb_native: 610.0
+  kv_formula: mla_dsa_shared
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+notes:
+- NVFP4 变体。激活参数含输入输出层为 52B，不含为 49B。此仓库发布 params.json，未声明 model_type。
+- 日期取官方 HF 权重提交（UTC），不使用仓库创建时间。输入嵌入及输出头各按词表大小乘隐藏维估算。
+sources:
+- https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4/blob/b8897f6fc5e86fadd6ebd0bddf08fe99591790db/README.md
+- https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4/blob/b8897f6fc5e86fadd6ebd0bddf08fe99591790db/params.json
+- https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4/blob/b8897f6fc5e86fadd6ebd0bddf08fe99591790db/LICENSE
+- https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4/commits/main
+- https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B

@@ -1,8 +1,6 @@
-# Mistral
+# Mistral：模型规模、权重格式与授权范围
 
-Mistral 用 Apache 权重做入口，用闭源或限制许可的大模型收企业钱。2025 年后又把部分旗舰开回去，双轨没有消失，只是开源档位上移。
-
-白话类比：像开源一家便利店的货架吸引人流，仓库里的高毛利货只对签约客户开。后来连仓库里一部分货也摆上货架，但店员、OCR、机器人仍是收费服务。
+[Large 3](../30-model-cards/mistral-large-3.md) 与 [Large 4 NVFP4](../30-model-cards/mistral-large-4.md) 都需要从 `params.json` 读取文本配置。Large 4 引入跨层 KV 共享，容量估算应按共享组计数。NVFP4 是权重格式；该变体使用 Mistral Ecosystem Open-Weight License，不能沿用旧型号的授权判断。
 
 ```mermaid
 timeline

@@ -17,6 +17,7 @@ LICENSE_NAMES = {
     'llama4': {'Llama 4 Community License'},
     'minimax-community': {'MiniMax Community License'},
     'kimi-k3': {'Kimi K3 License'},
+    'kimi-k3.1-pro': {'Kimi K3.1-Pro License'},
     'nvidia-nemotron-open-model-license': {'NVIDIA Nemotron Open Model License'},
     'qwen3.8-max': {'Qwen3.8-Max License'},
     'glm-5.3': {'GLM-5.3 License'},
@@ -72,10 +73,19 @@ def check_card(root: Path, model: dict, errors: list[str]) -> None:
             errors.append(f'{slug} 上游仓库或访问状态不一致')
         card_data = api.get('cardData') or {}
         license_id = card_data.get('license')
-        if license_id == 'other':
-            license_id = card_data.get('license_name')
-        if model['license'] not in LICENSE_NAMES.get(license_id, set()):
+        if license_id == 'other' and not card_data.get('license_name'):
+            license_file = raw / 'LICENSE'
+            valid_license = license_file.exists() and license_file.read_text().split('\n', 1)[0].strip() == model['license']
+        else:
+            if license_id == 'other':
+                license_id = card_data.get('license_name')
+            valid_license = model['license'] in LICENSE_NAMES.get(license_id, set())
+        if not valid_license:
             errors.append(f'{slug} 请复核许可证名称与上游标识 {license_id}')
+        if model['weights'].get('estimate_basis') == 'shards':
+            shards = [s['size'] for s in api['siblings'] if s['rfilename'].endswith('.safetensors')]
+            if not shards or len(shards) != model['weights']['shards'] or round(sum(shards) / 1e9, 1) != model['weights']['size_gb']:
+                errors.append(f'{slug} 分片数量或体积与上游快照不符')
     config = raw / 'config.json'
     if not config.exists():
         config = raw / 'params.json'

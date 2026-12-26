@@ -1,0 +1,12 @@
+{
+  "repo": "Qwen/Qwen4-35B-A3B",
+  "slug": "qwen4-35b-a3b",
+  "config.json": 200,
+  "LICENSE": 200,
+  "api": 200,
+  "safetensors_shards": 33,
+  "safetensors_gb": 113.6,
+  "files": 55,
+  "checked_at": "2026-12-26T05:57:23Z",
+  "last_modified": "2026-12-08T06:25:25.000Z"
+}

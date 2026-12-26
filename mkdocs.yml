@@ -75,6 +75,7 @@ nav:
     - 写作规范: style.md
   - 技术路线:
     - 架构路线：Dense → MoE → 混合: 10-routes/architecture.md
+    - 循环深度与参数复用: 10-routes/loop-transformer.md
     - 注意力与长上下文: 10-routes/attention-long-context.md
     - 训练范式: 10-routes/training-paradigm.md
     - 效率与推理: 10-routes/efficiency-inference.md
@@ -102,6 +103,11 @@ nav:
   - 模型架构:
     - 30-model-cards/README.md
     - 中国:
+      - DeepSeek-V4.1-Flash-1214: 30-model-cards/deepseek-v4.1-flash-1214.md
+      - Qwen4-35B-A3B: 30-model-cards/qwen4-35b-a3b.md
+      - GLM-5.4: 30-model-cards/glm-5.4.md
+      - Kimi-K3.1-Pro: 30-model-cards/kimi-k3.1-pro.md
+      - MiniMax-M3.1-Flash: 30-model-cards/minimax-m3.1-flash.md
       - DeepSeek-V4-Pro: 30-model-cards/deepseek-v4-pro.md
       - DeepSeek-V4-Flash: 30-model-cards/deepseek-v4-flash.md
       - Qwen3.8-2.4T-A95B: 30-model-cards/qwen3.8-2.4t-a95b.md
@@ -114,6 +120,7 @@ nav:
       - Llama 4 Maverick: 30-model-cards/llama-4-maverick.md
       - Llama 4 Scout: 30-model-cards/llama-4-scout.md
       - Muse Glimmer 30B: 30-model-cards/muse-glimmer-30b.md
+      - Mistral Large 4: 30-model-cards/mistral-large-4.md
       - Mistral Large 3: 30-model-cards/mistral-large-3.md
       - Gemma 4 31B: 30-model-cards/gemma-4-31b.md
       - Gemma 4 26B-A4B: 30-model-cards/gemma-4-26b-a4b.md

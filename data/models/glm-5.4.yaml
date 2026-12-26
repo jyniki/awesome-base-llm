@@ -1,0 +1,78 @@
+slug: glm-5.4
+name: GLM-5.4
+vendor: Zhipu / Z.AI
+hf_repo: zai-org/GLM-5.4
+hf_url: https://huggingface.co/zai-org/GLM-5.4
+license: GLM-5.4 License
+license_url: https://huggingface.co/zai-org/GLM-5.4/blob/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/LICENSE
+release_date: '2026-12-23'
+model_type: glm_loop
+gated: false
+params:
+  total_b: 744
+  active_b: 40
+  embedding_b: 0.952
+  output_head_b: 0.952
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  mtp_method: null
+  source: official
+arch:
+  layers: 78
+  hidden_size: 6144
+  attention_heads: 64
+  kv_heads: 64
+  vocab_size: 154880
+  context_native: 1048576
+  routed_experts: 256
+  experts_per_token: 8
+  attention_type: Loop + Indexed MLA
+  attention_layout: 26 + 28 × 2 + 24; 78 parameter layers, 106 layer calls
+  moe: true
+  shared_experts: 1
+  moe_intermediate: 2048
+  dense_intermediate: 12288
+  context_extended: null
+  rope: theta 8000000; mrope_section 8/12/12
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: glm_loop_vision
+weights:
+  dtype: MXFP8
+  shards: 282
+  size_gb: 780.2
+  estimate_basis: shards
+  variants:
+  - MXFP8
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: true
+  trust_remote_code: null
+  kv_bytes_per_token: null
+  kv_128k_gb: null
+  fixed_state_gb: null
+  min_gpus_h100_128k: null
+  min_gpus_h200_128k: null
+  weight_gb_native: 780.2
+  kv_formula: loop_indexed
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+notes:
+- 官方 744B-A40B。循环段跨轮缓存策略未核实，暂不估算 KV、最低卡数与 FLOPs。
+- 日期取官方 HF 权重提交（UTC），不使用仓库创建时间。输入嵌入及输出头各按词表大小乘隐藏维估算。
+sources:
+- https://huggingface.co/zai-org/GLM-5.4/blob/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/README.md
+- https://huggingface.co/zai-org/GLM-5.4/blob/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/config.json
+- https://huggingface.co/zai-org/GLM-5.4/blob/e123c583d8cea643b7fec941d9b4b925a4ca4c2b/LICENSE
+- https://huggingface.co/zai-org/GLM-5.4/commits/main
+- https://github.com/zai-org/GLM-5

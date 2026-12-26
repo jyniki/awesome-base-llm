@@ -1,8 +1,6 @@
 # 开源模型时间线：从可下载权重到 2T 级 MoE
 
-**一句话：** 2023 年开源变成能进产品的权重；2025 年话语权从 Llama 转到中国混合专家模型；2026 年 2T–3T 级开源和 100 万 token 上下文成为旗舰默认规格。
-
-**白话类比：** 前两年像把发动机图纸公开，修车厂围着同一套图纸改。后面中国实验室自己开了更大的车间，图纸还在，但新车不再等人家下一代。
+时间线按公开权重与技术资料整理。线上产品的首发时间可能早于相应权重的公开时间。2026 年第四季度的变化集中在跨层状态共享、稀疏检索和循环计算，见[六款模型的部署差异](trends.md)。
 
 ## 演进图
 
@@ -14,7 +12,8 @@ timeline
     2025上半年 : DeepSeek-R1 开源 : Gemma 3 多模态 : Llama 4 MoE : Qwen3 全尺寸 : MiniMax-M1 推理 RL
     2025下半年 : Kimi K2 1T : GLM-4.5 混合思考 : Intern-S1 科学多模态 : Step-3 开源 MFA : Qwen3-Coder 480B : gpt-oss Apache : MiniMax M2 小激活 : DeepSeek-V3.2 稀疏注意力 : Mistral Large 3 开源
     2026上半年 : Qwen3.5 原生多模态 : GLM-5 代理工程 : Intern-S1-Pro 万亿档 : Mistral Small 4 合一 : Gemma 4 改 Apache : DeepSeek-V4 开源
-    2026下半年 : MiniMax M3 原生多模态 : Kimi K3 开源 2.8T : Qwen3.8 开源 2.4T : Intern-S2 Preview : Hy4 preview 770B : Muse Glimmer 30B
+    2026第三季度 : MiniMax M3 原生多模态 : Kimi K3 开源 2.8T : Qwen3.8 开源 2.4T : Intern-S2 Preview : Hy4 preview 770B : Muse Glimmer 30B
+    2026第四季度 : MiniMax M3.1 Flash : Mistral Large 4 : Kimi K3.1 Pro : Qwen4 35B-A3B : DeepSeek V4.1 Flash 1214 : GLM-5.4
 ```
 
 ```mermaid

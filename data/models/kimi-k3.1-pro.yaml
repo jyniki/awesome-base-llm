@@ -1,0 +1,77 @@
+slug: kimi-k3.1-pro
+name: Kimi-K3.1-Pro
+vendor: Moonshot
+hf_repo: moonshotai/Kimi-K3.1-Pro
+hf_url: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+license: Kimi K3.1-Pro License
+license_url: https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/LICENSE
+release_date: '2026-11-02'
+model_type: kimi_k31
+gated: false
+params:
+  total_b: 2800
+  active_b: 104
+  embedding_b: 1.174
+  output_head_b: 1.174
+  tied_embeddings: false
+  vision_encoder_b: 0.401
+  mtp_b: 0
+  mtp_method: config_zero
+  source: official
+arch:
+  layers: 93
+  hidden_size: 7168
+  attention_heads: 96
+  kv_heads: 96
+  vocab_size: 163840
+  context_native: 1048576
+  routed_experts: 896
+  experts_per_token: 16
+  attention_type: KDA + Gated DSA
+  attention_layout: 69 KDA + 24 Gated DSA
+  moe: true
+  shared_experts: 2
+  moe_intermediate: 3072
+  dense_intermediate: 33792
+  context_extended: null
+  rope: null
+  activation: situ
+  norm: RMSNorm
+  mtp_layers: 0
+  vision_encoder: MoonViT-V2
+weights:
+  dtype: MXFP4 weights / MXFP8 activations
+  shards: 96
+  size_gb: 1561.3
+  estimate_basis: shards
+  variants:
+  - MXFP4 weights / MXFP8 activations
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: true
+  trust_remote_code: null
+  kv_bytes_per_token: 30720
+  kv_128k_gb: 4.0265
+  fixed_state_gb: 0.4612
+  min_gpus_h100_128k: 22
+  min_gpus_h200_128k: 13
+  weight_gb_native: 1561.3
+  kv_formula: kda_dsa+indexer
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+notes:
+- DSA 按 MLA 全长潜向量和位置分量预留，另计每层 FP8 索引；KDA 的固定状态单列。
+- 日期取官方 HF 权重提交（UTC），不使用仓库创建时间。输入嵌入及输出头各按词表大小乘隐藏维估算。
+sources:
+- https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/README.md
+- https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/config.json
+- https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/LICENSE
+- https://huggingface.co/moonshotai/Kimi-K3.1-Pro/commits/main

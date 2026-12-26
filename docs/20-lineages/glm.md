@@ -1,10 +1,6 @@
-# GLM：从对话小模型走到 Agentic Engineering
+# GLM：稀疏索引与循环计算
 
-智谱把 GLM 从 2022 年的 130B 研究基座，做成 ChatGLM 对话产品，再收成 4.5 的混合思考 MoE（Mixture of Experts，混合专家），到 5.x 明确转向「能把工程任务做完的代理」。[GLM-5 论文](https://arxiv.org/abs/2602.15763) 写适配 7 家国产芯片；不要写成「预训练集群=昇腾」。语言旗舰「昇腾全流程训练」未见一手来源，标未核实。国产卡与适配清单见 [国产加速卡](../60-hardware-kernels/domestic-accelerators.md)。
-
-## 白话类比
-
-GLM 像从教研室白板，变成人人能聊的客服窗口，再变成能进仓库改代码的值班工程师。口号从「会说话」改成「能把活干完」。国产芯片叙事目前坐实的是图像模型 GLM-Image，不是 GLM-5 正文。
+[GLM-5.3](../30-model-cards/glm-5.3.md) 与 [GLM-5.4](../30-model-cards/glm-5.4.md) 的文本骨干都登记了 78 层。后者的中间 28 层执行两次。比较部署方案时，应分别核对参数分布、[展开后的计算路径](../10-routes/loop-transformer.md)及推理引擎的状态管理。
 
 ## 演进图
 

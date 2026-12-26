@@ -50,7 +50,6 @@ inference:
   sglang: true
   trust_remote_code: true
   kv_bytes_per_token: 122880
-  kv_bytes_per_token_lower: 7968
   kv_128k_gb: 16.1061
   fixed_state_gb: null
   min_gpus_h100_128k: 13

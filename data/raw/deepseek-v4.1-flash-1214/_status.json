@@ -1,0 +1,12 @@
+{
+  "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "slug": "deepseek-v4.1-flash-1214",
+  "config.json": 200,
+  "LICENSE": 200,
+  "api": 200,
+  "safetensors_shards": 48,
+  "safetensors_gb": 510.3,
+  "files": 85,
+  "checked_at": "2026-12-26T05:57:23Z",
+  "last_modified": "2026-12-14T15:00:11.000Z"
+}
