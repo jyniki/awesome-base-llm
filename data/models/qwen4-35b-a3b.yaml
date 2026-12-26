@@ -1,0 +1,78 @@
+slug: qwen4-35b-a3b
+name: Qwen4-35B-A3B
+vendor: Qwen
+hf_repo: Qwen/Qwen4-35B-A3B
+hf_url: https://huggingface.co/Qwen/Qwen4-35B-A3B
+license: Apache 2.0
+license_url: https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/LICENSE
+release_date: '2026-12-03'
+model_type: qwen4_moe
+gated: false
+params:
+  total_b: 35
+  active_b: 3
+  embedding_b: 0.509
+  output_head_b: 0.509
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: 2
+  mtp_method: official
+  source: official
+  ngram_b: 20
+arch:
+  layers: 40
+  hidden_size: 2048
+  attention_heads: 16
+  kv_heads: 2
+  vocab_size: 248320
+  context_native: 1048576
+  routed_experts: 256
+  experts_per_token: 8
+  attention_type: Gated DeltaNet + QSA
+  attention_layout: 10 × (3 Gated DeltaNet + 1 QSA)
+  moe: true
+  shared_experts: 1
+  moe_intermediate: 512
+  dense_intermediate: null
+  context_extended: null
+  rope: theta 10000000; partial 0.25
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 1
+  vision_encoder: qwen4_moe_vision
+weights:
+  dtype: BF16
+  shards: 33
+  size_gb: 113.6
+  estimate_basis: shards
+  variants:
+  - BF16
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: true
+  trust_remote_code: null
+  kv_bytes_per_token: 21120.0
+  kv_128k_gb: 2.7682
+  fixed_state_gb: 0.0659
+  min_gpus_h100_128k: 2
+  min_gpus_h200_128k: 1
+  weight_gb_native: 113.6
+  kv_formula: gdn_qsa+indexer
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+notes:
+- 35B 主体另有约 20B n-gram 嵌入和 2B MTP。索引按每 4 token 一组 BF16 键。
+- 日期取官方 HF 权重提交（UTC），不使用仓库创建时间。输入嵌入及输出头各按词表大小乘隐藏维估算。
+sources:
+- https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/README.md
+- https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json
+- https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/LICENSE
+- https://huggingface.co/Qwen/Qwen4-35B-A3B/commits/main

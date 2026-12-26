@@ -2,6 +2,8 @@
 
 按技术路线和厂商谱系比较模型。评估部署方案时，先用[选型指南](00-overview/selection-guide.md)筛选候选模型，再对照[模型卡](30-model-cards/README.md)和[显存估算](50-inference/memory-kv-cache.md)核对配置、许可证与资源需求。
 
+2026 年 12 月专题：[循环深度与参数复用](10-routes/loop-transformer.md) · [混合注意力与缓存](10-routes/attention-long-context.md) · [六款模型的部署差异](00-overview/trends.md)。
+
 ## 阅读顺序
 
 ```mermaid
@@ -24,7 +26,7 @@ flowchart LR
 
 **[厂商谱系](20-lineages/deepseek.md)**：纵向写每家怎么走，中国与海外分开，代码专用线单独一篇。
 
-**[模型架构](30-model-cards/README.md)**：18 份模型卡按官方配置列出模块、超参数、权重与推理依赖。
+**[模型架构](30-model-cards/README.md)**：按官方配置列出模块、超参数、权重与推理依赖。
 
 **[训练深挖](40-training/README.md)**：预训练配方、优化器、并行与基础设施、后训练流水线。
 

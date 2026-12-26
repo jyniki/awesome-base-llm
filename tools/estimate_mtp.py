@@ -131,6 +131,8 @@ def mtp_field(cfg: dict) -> dict:
         if k in cfg and cfg[k] is not None:
             n = _as_int(cfg[k])
             break
+    if n is None and isinstance(cfg.get('mtp'), dict):
+        n = _as_int(cfg['mtp'].get('n_layers'))
     modules = _as_int(cfg.get("num_mtp_modules")) if "num_mtp_modules" in cfg else None
     dedicated = cfg.get("mtp_use_dedicated_embeddings")
     return {
@@ -296,7 +298,7 @@ def estimate_one(model: dict) -> dict:
     n_layers = _as_int(cfg.get("num_hidden_layers")) or _as_int((model.get("arch") or {}).get("layers")) or 0
     index, index_path = load_index(slug)
     yaml_mtp = (model.get("params") or {}).get("mtp_b")
-    yaml_official = yaml_mtp is not None and slug in {"hy4-preview", "kimi-k3"}
+    yaml_official = yaml_mtp is not None and (model.get('params') or {}).get('mtp_method') == 'official'
 
     result = {
         "slug": slug,
@@ -314,6 +316,15 @@ def estimate_one(model: dict) -> dict:
         "notes": [],
         "keep_yaml": None,
     }
+
+    if yaml_official:
+        result.update(identified=True, method='official', mtp_b=yaml_mtp, keep_yaml=yaml_mtp,
+                      reason='采用官方模型卡公布的预测模块参数量')
+        return result
+
+    if cfg.get('dspark_block_size') or (cfg.get('mtp') or {}).get('dspark') or cfg.get('loop_cycles'):
+        result['reason'] = '专用草稿头或循环结构缺少独立参数统计，不能按普通主干层推算'
+        return result
 
     if fields["n_mtp"] == 0 and fields["has_field"]:
         result["identified"] = True
@@ -388,9 +399,6 @@ def estimate_one(model: dict) -> dict:
     result["mtp_b"] = round(mtp_b, 2)
     result["notes"].extend(notes)
     result["reason"] = "已识别 MTP 张量名，index 无分层大小，按 shape 估算"
-    if yaml_official:
-        result["keep_yaml"] = yaml_mtp
-        result["notes"].append(f"yaml 已有官方/零值 {yaml_mtp}，写回时保留")
     return result
 
 

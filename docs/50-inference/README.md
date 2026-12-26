@@ -1,14 +1,14 @@
 # 50 推理深挖
 
-**一句话：** 这一层把「能不能私有化跑」拆成显存公式、MoE 服务化、量化与投机解码、逐模型配方；读完能按卡数和引擎版本下手，而不是停在路线故事。
+部署前先确认设备能否装下权重和请求状态，再核查推理引擎支持的精度、并行策略和算子。容量估算只给出起点，实际并发还取决于工作区和通信开销。
 
-[效率与推理](../10-routes/efficiency-inference.md) 和 [注意力与长上下文](../10-routes/attention-long-context.md) 是 10 层概览：为什么有 FP8/MTP/MLA。本目录是深挖：把 18 个模型的 config 代入公式，核对 2026 年引擎文档，给出可抄的启动旗标。模型长什么样，仍以 [30 模型卡](../30-model-cards/README.md) 和 `data/models.yaml` 为准。
+原理见[效率与推理](../10-routes/efficiency-inference.md)和[注意力与长上下文](../10-routes/attention-long-context.md)。各变体的配置和权重格式见[模型卡](../30-model-cards/README.md)，估算工具读取 `data/models.yaml`。
 
 ## 四篇各讲什么
 
 | 篇 | 文件 | 读完能做什么 |
 | --- | --- | --- |
-| 显存与 KV cache | [memory-kv-cache.md](./memory-kv-cache.md) | 按注意力类型套公式，读 18 行估算表，解释 MLA / 滑窗 / 线性为什么省 |
+| 显存与 KV cache | [memory-kv-cache.md](./memory-kv-cache.md) | 对照估算表，区分常驻权重、逐位置缓存、固定状态与单次读取量 |
 | MoE 服务化 | [moe-serving.md](./moe-serving.md) | 讲清 EP、PD 分离、all-to-all、Day 6 公开数字，对照四家引擎支持矩阵 |
 | 量化与投机解码 | [quantization-speculative.md](./quantization-speculative.md) | 选 FP8/FP4/MXFP4/GGUF，决定开不开 MTP / EAGLE-3 / DFlash |
 | 逐模型部署配方 | [deployment-recipes.md](./deployment-recipes.md) | 按 yaml 顺序抄硬件、引擎、旗标、已核实的量化仓 |

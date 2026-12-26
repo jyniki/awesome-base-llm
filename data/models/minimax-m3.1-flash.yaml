@@ -1,0 +1,77 @@
+slug: minimax-m3.1-flash
+name: MiniMax-M3.1-Flash
+vendor: MiniMax
+hf_repo: MiniMaxAI/MiniMax-M3.1-Flash
+hf_url: https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash
+license: MiniMax Community License
+license_url: https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/ce7f4df87d2e05262f5775f373dac4772f134041/LICENSE
+release_date: '2026-10-23'
+model_type: minimax_m3_vl
+gated: false
+params:
+  total_b: 428
+  active_b: 23
+  embedding_b: 1.229
+  output_head_b: 1.229
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  mtp_method: null
+  source: official
+arch:
+  layers: 60
+  hidden_size: 6144
+  attention_heads: 64
+  kv_heads: 4
+  vocab_size: 200064
+  context_native: 1048576
+  routed_experts: 128
+  experts_per_token: 4
+  attention_type: GQA + MSA
+  attention_layout: 60 MSA; 3 dense FFN + 57 MoE
+  moe: true
+  shared_experts: 1
+  moe_intermediate: 3072
+  dense_intermediate: 12288
+  context_extended: null
+  rope: theta 10000000; rotary_dim 64
+  activation: swigluoai
+  norm: RMSNorm
+  mtp_layers: null
+  vision_encoder: 32-layer ViT
+weights:
+  dtype: NVFP4 experts + MXFP8
+  shards: 49
+  size_gb: 252.4
+  estimate_basis: shards
+  variants:
+  - NVFP4 experts + MXFP8
+inference:
+  transformers_min: null
+  vllm: true
+  sglang: true
+  trust_remote_code: null
+  kv_bytes_per_token: 122880.0
+  kv_128k_gb: 16.1061
+  fixed_state_gb: null
+  min_gpus_h100_128k: 4
+  min_gpus_h200_128k: 3
+  weight_gb_native: 252.4
+  kv_formula: gqa_msa
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+notes:
+- 49 片包括 dspark/ 草稿权重。16 × 128 是选块预算，无法据此释放完整历史 KV。
+- 日期取官方 HF 权重提交（UTC），不使用仓库创建时间。输入嵌入及输出头各按词表大小乘隐藏维估算。
+sources:
+- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/ce7f4df87d2e05262f5775f373dac4772f134041/README.md
+- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/ce7f4df87d2e05262f5775f373dac4772f134041/config.json
+- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/ce7f4df87d2e05262f5775f373dac4772f134041/LICENSE
+- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/commits/main

@@ -82,7 +82,7 @@ DeepSeek V4 没有 `kv_lora_rank`。config 给出每层 `compress_ratios`（4=CS
 
 Flash：压缩+滑窗 11158 字节/token，CSA indexer 2688，合计 13846 → 128K 约 1.81 GB。Pro：压缩+滑窗 15978 + indexer 3840 = 19818 → 128K 约 2.60 GB。论文口径是 1M 下相对 V3.2 的百分比，不是这张 128K 绝对 GB。见 [V4 论文](https://arxiv.org/html/2606.19348) 与 [Flash 模型卡](../30-model-cards/deepseek-v4-flash.md)。
 
-MiniMax-M3 的 MSA（MiniMax Sparse Attention）是块级稀疏算力：`sparse_topk_blocks=16`、`sparse_block_size=128`。KV 维仍是 60 层 GQA（4 头 × 128）。上界按全长 122880 字节/token（128K 约 16.11 GB）；下界按引擎只缓存命中块 16×128=2048 token，3 层全注意仍全长，合计 7968 字节/token（128K 约 1.04 GB）。
+MiniMax-M3 的 MSA（MiniMax Sparse Attention）按块选择历史。60 层 GQA 每个位置共保存 122880 字节主 KV，128K 约 16.11 GB。每步只有 3 层全量读取，另外 57 层按块选择。下一步选中的块可能变化，不能据此缩小历史存储预算。
 
 ### 五个补全公式
 
@@ -118,45 +118,51 @@ indexer B/token = 21 × 128 × 1 = 2688
 → 128K = 99840 × 131072 / 1e9 ≈ 13.09 GB
 ```
 
-**MSA 下界（MiniMax-M3）。** 单层 GQA = `2 × 4 × 128 × 2 = 2048` 字节/token。3 层全注意全长；57 层 MSA 只缓存 `16 × 128 = 2048` token，相对 131072 的系数 `2048/131072 = 1/64`。
+**MSA 单次选中量（MiniMax-M3）。** 单层 GQA = `2 × 4 × 128 × 2 = 2048` 字节/token。3 层全注意读取全长；57 层 MSA 各选 `16 × 128 = 2048` 个位置，忽略局部块、索引和重叠。
 
 ```text
 上界 = 60 × 2048 = 122880 B/token → 128K ≈ 16.11 GB
-下界 = 3 × 2048 + 57 × 2048 × (2048/131072) = 7968 B/token → 128K ≈ 1.04 GB
+单次选中量 = (3 × 131072 + 57 × 2048) × 2048 ≈ 1.04 GB
 ```
 
 ## 关键数字表
 
 估算。命令：`python3 tools/estimate.py --format md`。
-前提：batch=1，BF16 KV，128K=131072 token，权重按 yaml `weights.dtype`，最低卡数 = ceil((权重+128K KV+已知固定状态)/(卡显存×0.9))。未计入激活与通信缓冲。
+前提：batch=1，BF16 KV，128K=131072 token，权重按 `weights.dtype` 估算，`estimate_basis: shards` 时按分片合计，最低卡数 = ceil((权重+128K KV+已知固定状态)/(卡显存×0.9))。未计入激活与通信缓冲。
 128K 是对照长度。OLMo 3 32B 和 Phi-4 的原生上限分别为 64K 和 16K。
 每 token FLOPs ≈ 2×激活参数（注意力二次项忽略）。训练 FLOPs 缺 `training.pretrain_tokens_t` 时为未核实。
-固定状态 GB 是线性/KDA/Mamba 不随序列增长的部分。MiniMax KV 列为全长上界 / 命中块下界。
+固定状态 GB 是线性/KDA/Mamba 不随序列增长的部分。MiniMax 按完整历史计，单步选中量见备注。
 
 | 模型 | 权重估算 GB | HF 文件合计 GB | KV B/token | 固定状态 GB | 128K KV GB | H100 卡 | H200 卡 | token FLOPs | 训练 FLOPs | 公式 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | OLMo 3 32B | 64.0 | 64.5 | 71680 | — | 9.40 | 2 | 1 | 64.00 GFLOPs | 1056.00 ZFLOPs | gqa_sliding |
 | DeepSeek-V4-Flash | 156.2 | 159.6 | 13846 | — | 1.81 | 3 | 2 | 26.00 GFLOPs | 2496.00 ZFLOPs | csa_hca+indexer |
 | DeepSeek-V4-Pro | 880.0 | 864.7 | 19818 | — | 2.60 | 13 | 7 | 98.00 GFLOPs | 9702.00 ZFLOPs | csa_hca+indexer |
+| DeepSeek-V4.1-Flash-1214 | 510.3 | 510.3 | 3240 | — | 0.42 | 8 | 5 | 32.00 GFLOPs | 未核实 | csa2_shared |
 | Gemma 4 26B-A4B | 50.4 | 51.6 | 22080 | — | 2.89 | 1 | 1 | 7.60 GFLOPs | 未核实 | gqa_sliding |
 | Gemma 4 31B | 61.4 | 62.5 | 88320 | — | 11.58 | 2 | 1 | 61.40 GFLOPs | 未核实 | gqa_sliding |
 | Llama 4 Maverick | 800.0 | 803.2 | 196608 | — | 25.77 | 12 | 7 | 34.00 GFLOPs | 2244.00 ZFLOPs | gqa |
 | Llama 4 Scout | 218.0 | 217.3 | 196608 | — | 25.77 | 4 | 2 | 34.00 GFLOPs | 4080.00 ZFLOPs | gqa |
 | Muse Glimmer 30B | 59.2 | 59.6 | 13936 | — | 1.83 | 1 | 1 | 59.20 GFLOPs | 未核实 | gqa_sliding |
 | Phi-4 | 28.0 | 29.3 | 204800 | — | 26.84 | 1 | 1 | 28.00 GFLOPs | 823.20 ZFLOPs | gqa |
-| MiniMax-M3 | 856.0 | 854.2 | 122880 / 7968 | — | 16.11 / 1.04 | 13 | 7 | 46.00 GFLOPs | 未核实 | gqa_msa |
+| MiniMax-M3 | 856.0 | 854.2 | 122880 | — | 16.11 | 13 | 7 | 46.00 GFLOPs | 未核实 | gqa_msa |
+| MiniMax-M3.1-Flash | 252.4 | 252.4 | 122880 | — | 16.11 | 4 | 3 | 46.00 GFLOPs | 未核实 | gqa_msa |
 | Mistral Large 3 | 675.0 | 681.5 | 70272 | — | 9.21 | 10 | 6 | 82.00 GFLOPs | 未核实 | mla |
+| Mistral-Large-4 (NVFP4) | 610.0 | 610.0 | 78208 | — | 10.25 | 9 | 5 | 104.00 GFLOPs | 未核实 | mla_dsa_shared |
 | Kimi-K3 | 1400.0 | 1560.9 | 27648 | 0.461 | 3.62 | 20 | 12 | 208.00 GFLOPs | 未核实 | kda_mla |
+| Kimi-K3.1-Pro | 1561.3 | 1561.3 | 30720 | 0.461 | 4.03 | 22 | 13 | 208.00 GFLOPs | 未核实 | kda_dsa+indexer |
 | Nemotron 3 Nano | 63.2 | 63.2 | 6144 | 0.050 | 0.81 | 1 | 1 | 6.40 GFLOPs | 480.00 ZFLOPs | mamba_gqa |
 | gpt-oss-120b | 58.4 | 130.5 | 36900 | — | 4.84 | 1 | 1 | 10.26 GFLOPs | 未核实 | gqa_sliding |
 | Qwen3.5-397B-A17B | 794.0 | 806.8 | 30720 | 0.196 | 4.03 | 12 | 7 | 34.00 GFLOPs | 未核实 | gdn_gqa |
 | Qwen3.8-2.4T-A95B | 4800.0 | 4892.4 | 94208 | 0.599 | 12.35 | 67 | 38 | 190.00 GFLOPs | 未核实 | gdn_gqa |
+| Qwen4-35B-A3B | 113.6 | 113.6 | 21120 | 0.066 | 2.77 | 2 | 1 | 6.00 GFLOPs | 未核实 | gdn_qsa+indexer |
 | Hy4-preview | 1540.0 | 1560.0 | 99840 | — | 13.09 | 22 | 13 | 98.00 GFLOPs | 未核实 | mla_dsa+indexer |
 | GLM-5.3 | 744.0 | 755.6 | 99840 | — | 13.09 | 11 | 6 | 80.00 GFLOPs | 6840.00 ZFLOPs | mla_dsa+indexer |
+| GLM-5.4 | 780.2 | 780.2 | 未估 | — | 未估 | 未估 | 未估 | 未核实 | 未核实 | loop_indexed |
 
-显存与互联代际见 [互联与显存](../60-hardware-kernels/interconnect-memory.md)。
+卡数只作显存容量折算。分片合计包含打包数据和量化元数据，不能保证引擎装载后保持同样布局。尤其是 NVFP4，需核对设备、算子和运行时是否原生支持；若加载时转换成更高精度，应按转换后的驻留空间重算。gpt-oss 的 HF 130.5 GB 含 `original/` 目录；MXFP4 本体约 60.8 GiB。
 
-完整备注见脚本 stdout。gpt-oss 的 HF 130.5 GB 含 `original/` 目录；MXFP4 本体约 60.8 GiB，估算 58.4 GB 对的是 MXFP4 本体。K3 估算 1400 GB、HF 1560.9 GB，差在 MXFP4 的 scale 与打包。训练 FLOPs 有 `training.pretrain_tokens_t` 的 8 行已算出：V4 两档、OLMo 3、Llama 4 两档、GLM-5.3、Nemotron、Phi-4。
+表中的 DeepSeek V4.1 使用 BF16 对照口径，不能直接和官方按 FP4 主缓存报告的 890 字节比较。Qwen4 的 21,120 字节包括 20,480 字节主 KV 与 640 字节索引，另列固定状态。MiniMax 的命中块只说明一次选择涉及的数据量，未选中的历史可能仍需驻留。GLM-5.4 缺少已核实的循环缓存布局，留为未估，原因见[循环层状态](../10-routes/loop-transformer.md)。
 
 ## 和别人比
 

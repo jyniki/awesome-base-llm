@@ -1,0 +1,190 @@
+{
+  "id": "mistralai/Mistral-Large-4-1T-A52B-NVFP4",
+  "sha": "b8897f6fc5e86fadd6ebd0bddf08fe99591790db",
+  "createdAt": "2026-10-15T19:09:41.000Z",
+  "lastModified": "2026-11-24T08:14:27.000Z",
+  "gated": false,
+  "cardData": {
+    "license": "other",
+    "language": [
+      "en",
+      "fr",
+      "de",
+      "es",
+      "pt",
+      "it",
+      "ja",
+      "ko",
+      "ru",
+      "zh",
+      "ar",
+      "fa",
+      "id",
+      "ms",
+      "ne",
+      "pl",
+      "ro",
+      "sr",
+      "sv",
+      "tr",
+      "uk",
+      "vi",
+      "hi",
+      "bn",
+      "bg",
+      "hr",
+      "cs",
+      "da",
+      "nl",
+      "et",
+      "fi",
+      "el",
+      "hu",
+      "ga",
+      "lv",
+      "lt",
+      "mt",
+      "sk",
+      "sl"
+    ],
+    "base_model": [
+      "mistralai/Mistral-Large-4-1T-A52B"
+    ],
+    "base_model_relation": "quantized",
+    "tags": [
+      "vLLM",
+      "SGLang",
+      "llama.cpp"
+    ]
+  },
+  "siblings": [
+    {
+      "rfilename": "consolidated-00001-of-00032.safetensors",
+      "size": 19998118952
+    },
+    {
+      "rfilename": "consolidated-00002-of-00032.safetensors",
+      "size": 19998208968
+    },
+    {
+      "rfilename": "consolidated-00003-of-00032.safetensors",
+      "size": 19998200448
+    },
+    {
+      "rfilename": "consolidated-00004-of-00032.safetensors",
+      "size": 19954158856
+    },
+    {
+      "rfilename": "consolidated-00005-of-00032.safetensors",
+      "size": 19982169096
+    },
+    {
+      "rfilename": "consolidated-00006-of-00032.safetensors",
+      "size": 19988070080
+    },
+    {
+      "rfilename": "consolidated-00007-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00008-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00009-of-00032.safetensors",
+      "size": 19988069744
+    },
+    {
+      "rfilename": "consolidated-00010-of-00032.safetensors",
+      "size": 19988070072
+    },
+    {
+      "rfilename": "consolidated-00011-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00012-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00013-of-00032.safetensors",
+      "size": 19988069760
+    },
+    {
+      "rfilename": "consolidated-00014-of-00032.safetensors",
+      "size": 19988070048
+    },
+    {
+      "rfilename": "consolidated-00015-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00016-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00017-of-00032.safetensors",
+      "size": 19988069760
+    },
+    {
+      "rfilename": "consolidated-00018-of-00032.safetensors",
+      "size": 19988070064
+    },
+    {
+      "rfilename": "consolidated-00019-of-00032.safetensors",
+      "size": 19988070136
+    },
+    {
+      "rfilename": "consolidated-00020-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00021-of-00032.safetensors",
+      "size": 19988069760
+    },
+    {
+      "rfilename": "consolidated-00022-of-00032.safetensors",
+      "size": 19988070080
+    },
+    {
+      "rfilename": "consolidated-00023-of-00032.safetensors",
+      "size": 19988070120
+    },
+    {
+      "rfilename": "consolidated-00024-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00025-of-00032.safetensors",
+      "size": 19988069760
+    },
+    {
+      "rfilename": "consolidated-00026-of-00032.safetensors",
+      "size": 19988070088
+    },
+    {
+      "rfilename": "consolidated-00027-of-00032.safetensors",
+      "size": 19988070112
+    },
+    {
+      "rfilename": "consolidated-00028-of-00032.safetensors",
+      "size": 19988070144
+    },
+    {
+      "rfilename": "consolidated-00029-of-00032.safetensors",
+      "size": 19988069760
+    },
+    {
+      "rfilename": "consolidated-00030-of-00032.safetensors",
+      "size": 19988069656
+    },
+    {
+      "rfilename": "consolidated-00031-of-00032.safetensors",
+      "size": 6209701856
+    },
+    {
+      "rfilename": "consolidated-00032-of-00032.safetensors",
+      "size": 4199942840
+    }
+  ]
+}

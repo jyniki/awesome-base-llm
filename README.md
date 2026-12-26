@@ -8,7 +8,7 @@
 | 同样的上下文长度，显存为什么不同？ | 对照[注意力结构](docs/10-routes/attention-long-context.md)和[显存与 KV 缓存](docs/50-inference/memory-kv-cache.md)，分开看权重、逐位置缓存和固定状态 |
 | 不同代际的变化影响了什么？ | 先看[时间线](docs/00-overview/timeline.md)和[趋势](docs/00-overview/trends.md)，比较分数前确认[评测口径](docs/00-overview/benchmark-evolution.md) |
 
-综述整理于 2026 年 9 月。后续核查的配置以各模型卡标注的来源和修订版本为准。写作规范见 [STYLE.md](STYLE.md)。
+2026 年 12 月专题：[循环层如何复用参数](docs/10-routes/loop-transformer.md) · [长上下文如何减少读取与存储](docs/10-routes/attention-long-context.md) · [新模型的部署差异](docs/00-overview/trends.md)。配置以各模型卡标注的来源和修订版本为准。写作规范见 [STYLE.md](STYLE.md)。
 
 想把模型参数用于多轮任务的容量估算，可从 [Agent 系统原理与面试实践](https://github.com/jyniki/agent-interview-kb) 继续阅读上下文管理、KV 缓存和推理调度，并用配套代码复算。
 
@@ -41,16 +41,17 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt && .venv
 | 文档 | 内容 |
 | --- | --- |
 | [开源模型时间线](docs/00-overview/timeline.md) | 2023–2026 主要开源模型发布总图 |
-| [趋势线](docs/00-overview/trends.md) | 对照 18 份模型卡，比较稀疏度、全注意占比、KV 与许可证 |
+| [趋势线](docs/00-overview/trends.md) | 比较计算深度、稀疏度、缓存和许可条件 |
 | [评测口径演进](docs/00-overview/benchmark-evolution.md) | 评测任务与指标的变化：MMLU → SWE-bench → OSWorld / HLE |
 | [谱系对照表](docs/00-overview/comparison.md) | 参数 / 激活 / 上下文 / 许可证 / 架构特点 |
 | [选型指南](docs/00-overview/selection-guide.md) | 按任务和部署条件挑模型 |
 
 ### 10 技术路线（横向）
 
-| 文档 | 一句话 |
+| 文档 | 技术问题 |
 | --- | --- |
 | [架构路线：Dense → MoE → 混合](docs/10-routes/architecture.md) | Dense → MoE → 混合 |
+| [循环深度与参数复用](docs/10-routes/loop-transformer.md) | GLM-5.4 的 78 层参数如何参与 106 次计算 |
 | [注意力与长上下文](docs/10-routes/attention-long-context.md) | MLA / 稀疏 / 线性 / SSM，到 1M 上下文 |
 | [训练范式](docs/10-routes/training-paradigm.md) | 预训练 → SFT/RLHF → RLVR → Agentic RL |
 | [效率与推理](docs/10-routes/efficiency-inference.md) | 蒸馏 / 量化 / MTP / 投机解码 |
@@ -79,7 +80,12 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt && .venv
 
 | 中国 | 海外 |
 | --- | --- |
-| [DeepSeek-V4-Pro](docs/30-model-cards/deepseek-v4-pro.md) | [Llama 4 Maverick](docs/30-model-cards/llama-4-maverick.md) |
+| [DeepSeek-V4.1-Flash-1214](docs/30-model-cards/deepseek-v4.1-flash-1214.md) | [Mistral Large 4](docs/30-model-cards/mistral-large-4.md) |
+| [Qwen4-35B-A3B](docs/30-model-cards/qwen4-35b-a3b.md) | [Llama 4 Maverick](docs/30-model-cards/llama-4-maverick.md) |
+| [GLM-5.4](docs/30-model-cards/glm-5.4.md) | |
+| [Kimi-K3.1-Pro](docs/30-model-cards/kimi-k3.1-pro.md) | |
+| [MiniMax-M3.1-Flash](docs/30-model-cards/minimax-m3.1-flash.md) | |
+| [DeepSeek-V4-Pro](docs/30-model-cards/deepseek-v4-pro.md) | |
 | [DeepSeek-V4-Flash](docs/30-model-cards/deepseek-v4-flash.md) | [Llama 4 Scout](docs/30-model-cards/llama-4-scout.md) |
 | [Qwen3.8-2.4T-A95B](docs/30-model-cards/qwen3.8-2.4t-a95b.md) | [Muse Glimmer 30B](docs/30-model-cards/muse-glimmer-30b.md) |
 | [Qwen3.5-397B-A17B](docs/30-model-cards/qwen3.5-397b-a17b.md) | [Mistral Large 3](docs/30-model-cards/mistral-large-3.md) |
@@ -135,7 +141,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt && .venv
 | [`tools/build_models_yaml.py`](tools/build_models_yaml.py) | 合并 `data/models/*.yaml` 为 `data/models.yaml` |
 | [`tools/check_models.py`](tools/check_models.py) | 离线核对仓库与许可证标识、配置快照、单模型 YAML、汇总、模型卡、索引、导航和显存估算表。存在差异时返回非零退出码 |
 | [`tools/estimate.py`](tools/estimate.py) | 按 config 估算权重显存、KV、最低 GPU 数与 FLOPs |
-| [`tools/diff_models.py`](tools/diff_models.py) | 按发布日排出 18 个旗舰的代际序列和同厂商相邻差 |
+| [`tools/diff_models.py`](tools/diff_models.py) | 按模型卡日期比较各代参数，同厂商的相邻行可能属于不同规模的产品线 |
 | [`tools/estimate_mtp.py`](tools/estimate_mtp.py) | 读 config 与 safetensors 索引，估算 MTP 层参数量 |
 | [`tools/recheck.py`](tools/recheck.py) | 对照 HF `lastModified` 与 `data/raw/<slug>/_status.json`，列出上次抓取后有更新的仓库 |
 

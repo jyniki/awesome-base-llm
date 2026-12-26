@@ -1,0 +1,80 @@
+slug: deepseek-v4.1-flash-1214
+name: DeepSeek-V4.1-Flash-1214
+vendor: DeepSeek
+hf_repo: deepseek-ai/DeepSeek-V4.1-Flash-1214
+hf_url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+license: MIT
+license_url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/LICENSE
+release_date: '2026-12-14'
+model_type: deepseek_v41
+gated: false
+params:
+  total_b: 552
+  active_b: 16
+  embedding_b: 0.662
+  output_head_b: 0.662
+  tied_embeddings: false
+  vision_encoder_b: null
+  mtp_b: null
+  mtp_method: null
+  source: official
+  prefill_active_b: 8
+  engram_b: 196
+arch:
+  layers: 40
+  hidden_size: 5120
+  attention_heads: 64
+  kv_heads: 1
+  vocab_size: 129280
+  context_native: 1048576
+  routed_experts: 384
+  experts_per_token: 6
+  attention_type: CSA2 + SWA
+  attention_layout: 20 causal encoder + 20 decoder; 4 KV sources; 8 index sources
+  moe: true
+  shared_experts: 1
+  moe_intermediate: 2304
+  dense_intermediate: null
+  context_extended: null
+  rope: theta 10000; YaRN ×16; compressed theta 160000
+  activation: silu
+  norm: RMSNorm
+  mtp_layers: 3
+  vision_encoder: deepseek_v41_vision
+weights:
+  dtype: FP4 experts + FP8 mixed
+  shards: 48
+  size_gb: 510.3
+  estimate_basis: shards
+  variants:
+  - FP4 experts + FP8 mixed
+inference:
+  transformers_min: null
+  vllm: null
+  sglang: null
+  trust_remote_code: null
+  kv_bytes_per_token: 3240.0
+  kv_128k_gb: 0.4247
+  fixed_state_gb: null
+  min_gpus_h100_128k: 8
+  min_gpus_h200_128k: 5
+  weight_gb_native: 510.3
+  kv_formula: csa2_shared
+training:
+  pretrain_tokens_t: null
+  optimizer: null
+  train_precision: null
+  gpu_type: null
+  gpu_hours_m: null
+  context_stages: null
+  rl_algos: null
+  training_sources: []
+notes:
+- 552B 骨干；另有 196B Engram。激活参数按解码 16B，预填充为 8B。按四个全局源层及滑窗折算 BF16 缓存。
+- 日期取官方 HF 权重提交（UTC），不使用仓库创建时间。输入嵌入及输出头各按词表大小乘隐藏维估算。
+sources:
+- https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/README.md
+- https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/config.json
+- https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/LICENSE
+- https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/commits/main
+- https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash

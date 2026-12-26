@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""估算 18 个开源旗舰的权重显存、KV cache、最低 GPU 数与 FLOPs。
+"""估算模型的权重显存、KV cache、最低 GPU 数与 FLOPs。
 
 读 data/models.yaml + data/raw/<slug>/config.json（Mistral Large 3 读 params.json）。
 默认只打印，不写回 yaml。
@@ -209,6 +209,10 @@ def full_attention_share(cfg: dict) -> dict:
     qk_rope = cfg.get("qk_rope_head_dim")
     sparse = cfg.get("sparse_attention_config")
     pattern = cfg.get("sliding_window_pattern")
+
+    if any(cfg.get(k) for k in ('kv_source_layer_ids', 'dsa_config', 'indexer_budget', 'loop_cycles', 'dsa', 'indexer_types')):
+        cache = kv_estimate({}, cfg)
+        return {'n_full': 0, 'n_denom': layers, 'formula': cache['formula'], 'note': cache['notes'][0]}
 
     if isinstance(compress_ratios, list) and compress_ratios:
         ratios = [int(r) for r in compress_ratios[:layers]]
@@ -466,6 +470,25 @@ def kv_estimate(model: dict, cfg: dict) -> dict:
     state_note = None
     formula = "gqa"
 
+    if cfg.get('loop_cycles'):
+        return dict(kv_bytes_per_token=None, formula='loop_indexed', state_bytes=None,
+                    state_note=UNEST, notes=['循环段使用索引注意力；跨轮 KV 保留策略未核实，不按物理层或展开层简单相乘。'])
+
+    if cfg.get('kv_source_layer_ids'):
+        sources = cfg['kv_source_layer_ids']
+        slots = sum(1 / compress_ratios[i] for i in sources)
+        global_bpt = slots * (head_dim + cfg['index_head_dim']) * BF16_BYTES
+        local_bpt = layers * head_dim * BF16_BYTES * sliding_scale(window)
+        return dict(kv_bytes_per_token=global_bpt + local_bpt, formula='csa2_shared', state_bytes=None,
+                    state_note=None, notes=[f'CSA2 的 {len(sources)} 个源层保存全局潜向量与索引键，按 BF16 折算；另计各层近端滑窗。'])
+
+    if cfg.get('dsa') and cfg.get('kv_sharing'):
+        sources = set(cfg['kv_sharing']['source_layers_str'].split(','))
+        indexers = cfg['dsa']['sharing'].split(',').count('full')
+        bpt = mla_bpt(len(sources), kv_lora, qk_rope) + indexers * cfg['dsa']['head_dim'] * FP8_BYTES
+        return dict(kv_bytes_per_token=bpt, formula='mla_dsa_shared', state_bytes=None, state_note=None,
+                    notes=[f'{len(sources)} 组独立 MLA KV 按 BF16，{indexers} 个独立索引键按 FP8，忽略量化比例因子。'])
+
     # --- DeepSeek V4 CSA/HCA ---
     if isinstance(compress_ratios, list) and compress_ratios:
         formula = "csa_hca+indexer"
@@ -529,7 +552,13 @@ def kv_estimate(model: dict, cfg: dict) -> dict:
             }
         bpt = mla_bpt(n_mla, kv_lora, qk_rope)  # KDA 层 per-token = 0
         state, miss = estimate_kda_state_bytes(n_kda, cfg, linear_cfg)
-        notes.append(f"MLA {n_mla} 层；KDA {n_kda} 层 per-token=0")
+        if cfg.get('dsa_config'):
+            dsa = cfg['dsa_config']
+            bpt += len(dsa['dsa_layers']) * dsa['index_head_dim'] * FP8_BYTES
+            formula = 'kda_dsa+indexer'
+            notes.append(f'KDA {n_kda} 层；Gated DSA {n_mla} 层按 MLA 全长预留，每层另计 FP8 索引键。')
+        else:
+            notes.append(f"MLA {n_mla} 层；KDA {n_kda} 层 per-token=0")
         if state is None:
             notes.append(
                 "KDA 固定状态未估，缺字段：" + ("、".join(miss) if miss else "未知")
@@ -591,7 +620,12 @@ def kv_estimate(model: dict, cfg: dict) -> dict:
             formula = "gdn_gqa"
             bpt = gqa_bpt(n_full, kv_heads, head_dim)
             state = estimate_gdn_state_bytes(n_linear, cfg)
-            notes.append(f"GQA 全注意 {n_full} 层；Gated DeltaNet {n_linear} 层 per-token=0")
+            if cfg.get('indexer_budget'):
+                bpt += n_full * cfg['indexer_head_dim'] * cfg['indexer_kv_heads'] * BF16_BYTES / cfg['indexer_compress_ratio']
+                formula = 'gdn_qsa+indexer'
+                notes.append(f'QSA {n_full} 层按全长 GQA 和分块 BF16 索引键计算，Gated DeltaNet {n_linear} 层单列状态。')
+            else:
+                notes.append(f"GQA 全注意 {n_full} 层；Gated DeltaNet {n_linear} 层 per-token=0")
             if state is None:
                 notes.append("线性层固定状态字段不全，状态未估")
             else:
@@ -679,30 +713,28 @@ def kv_estimate(model: dict, cfg: dict) -> dict:
             n_msa = len(flags) - n_full
         else:
             n_msa = layers
-        bpt_lower = None
+        selected_bytes = None
         if (
             isinstance(topk_blocks, int)
             and topk_blocks > 0
             and isinstance(block, int)
             and block > 0
         ):
-            cached = topk_blocks * block
-            scale = min(1.0, cached / SEQ_128K)
+            selected = min(SEQ_128K, topk_blocks * block)
             layer_bpt = gqa_bpt(1, kv_heads, head_dim)
-            bpt_lower = layer_bpt * n_full + layer_bpt * n_msa * scale
+            selected_bytes = layer_bpt * (n_full * SEQ_128K + n_msa * selected)
             notes.append(
-                f"MSA 上界 {layers} 层 GQA 全长；下界引擎只缓存命中块 "
-                f"topk_blocks={topk_blocks}×block={block}={cached} token"
-                f"（全注意 {n_full} 层仍全长，MSA {n_msa} 层按 {cached}/131072）"
+                f"128K 单步选中的主 KV 约 {selected_bytes / 1e9:.3f} GB，未计局部块和索引。"
+                f"全注意 {n_full} 层读取全部历史，MSA {n_msa} 层各选 {selected} 个位置；容量按全长保留。"
             )
         else:
             notes.append(
                 f"MSA 稀疏算力（topk_blocks={topk_blocks} block={block}），"
-                f"KV 按 {layers} 层 GQA 全长计；下界缺 topk/block 字段"
+                f"KV 按 {layers} 层 GQA 全长计；选块预算未知"
             )
         return {
             "kv_bytes_per_token": bpt,
-            "kv_bytes_per_token_lower": bpt_lower,
+            "selected_kv_bytes_128k": selected_bytes,
             "formula": formula,
             "state_bytes": None,
             "state_note": None,
@@ -774,6 +806,9 @@ def estimate_one(model: dict) -> dict:
     hf_gb = _get(model, "weights", "size_gb")
     bpp, bpp_note = bytes_per_param(str(dtype))
     weight_gb = total_b * bpp  # total_b 已是十亿；× 字节 = GB（1e9）
+    if _get(model, 'weights', 'estimate_basis') == 'shards':
+        weight_gb = float(hf_gb)
+        bpp_note = '权重按全部分片大小近似，含量化元数据和附加模块。'
 
     kv = kv_estimate(model, cfg)
     bpt = kv["kv_bytes_per_token"]
@@ -782,7 +817,7 @@ def estimate_one(model: dict) -> dict:
     state_bytes = kv.get("state_bytes")
     fixed_state_gb = None if state_bytes is None else state_bytes / 1e9
 
-    infer_flops = 2.0 * active_b * 1e9 if active_b else None
+    infer_flops = 2.0 * active_b * 1e9 if active_b and not cfg.get('loop_cycles') else None
     tokens_t = _get(model, "training", "pretrain_tokens_t")
     if tokens_t is None:
         train_flops = None
@@ -855,11 +890,11 @@ def to_yaml_row(row: dict) -> dict:
 def render_md(rows: list[dict]) -> str:
     lines = [
         "估算。命令：`python3 tools/estimate.py --format md`。",
-        "前提：batch=1，BF16 KV，128K=131072 token，权重按 yaml `weights.dtype`，"
+        "前提：batch=1，BF16 KV，128K=131072 token，权重按 `weights.dtype` 估算，`estimate_basis: shards` 时按分片合计，"
         "最低卡数 = ceil((权重+128K KV+已知固定状态)/(卡显存×0.9))。未计入激活与通信缓冲。",
         "128K 是对照长度。OLMo 3 32B 和 Phi-4 的原生上限分别为 64K 和 16K。",
         "每 token FLOPs ≈ 2×激活参数（注意力二次项忽略）。训练 FLOPs 缺 `training.pretrain_tokens_t` 时为未核实。",
-        "固定状态 GB 是线性/KDA/Mamba 不随序列增长的部分。MiniMax KV 列为全长上界 / 命中块下界。",
+        "固定状态 GB 是线性/KDA/Mamba 不随序列增长的部分。MiniMax 按完整历史计，单步选中量见备注。",
         "",
         "| 模型 | 权重估算 GB | HF 文件合计 GB | KV B/token | 固定状态 GB | 128K KV GB | H100 卡 | H200 卡 | token FLOPs | 训练 FLOPs | 公式 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
@@ -909,7 +944,7 @@ def render_md(rows: list[dict]) -> str:
     lines.append("")
     lines.append("备注：")
     for r in rows:
-        extra = "；".join(r["notes"])
+        extra = "；".join(note.rstrip('。') for note in r["notes"])
         lines.append(f"- **{r['name']}**（{r['slug']}）：{extra}")
     return "\n".join(lines) + "\n"
 
